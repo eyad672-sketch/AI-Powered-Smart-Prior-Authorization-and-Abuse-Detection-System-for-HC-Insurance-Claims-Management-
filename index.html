@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI-Powered Smart Prior Authorization & Abuse Detection System - SMART on FAIR update</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root{--blue:#0061a9;--navy:#0b2d4d;--sky:#eaf6ff;--teal:#0bb7c5;--green:#15803d;--yellow:#b7791f;--red:#b91c1c;--bg:#f4f8fc;}
+    body{background:linear-gradient(180deg,#f7fbff 0%,#eef6ff 100%);font-family:Inter,Segoe UI,Arial,sans-serif;color:#19324a;}
+    .hero{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:0 0 28px 28px;box-shadow:0 16px 40px rgba(0,45,95,.22)}
+    .brand-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:.45rem .8rem;display:inline-flex;gap:.45rem;align-items:center}
+    .card{border:0;border-radius:20px;box-shadow:0 10px 26px rgba(10,68,110,.09)}
+    .section-title{color:var(--navy);font-weight:800;letter-spacing:.2px}.muted{color:#668195}.form-label{font-weight:700;color:#26465f;font-size:.88rem}
+    .form-control,.form-select{border-radius:12px;border-color:#cfe1f2}.btn{border-radius:12px;font-weight:700}.btn-primary{background:var(--blue);border-color:var(--blue)}
+    .metric{border-left:5px solid var(--blue);background:#fff;border-radius:16px;padding:16px}.metric h3{font-weight:800;color:var(--navy);margin:0}.metric small{color:#668195;font-weight:700}
+    .risk-low{background:#eafaf0!important;border-color:#15803d!important;color:#14532d!important}.risk-mod{background:#fff8e6!important;border-color:#d69e2e!important;color:#7c4a03!important}.risk-high{background:#fff1f2!important;border-color:#e11d48!important;color:#7f1d1d!important}
+    .risk-badge{border:2px solid;border-radius:18px;padding:14px}
+    .risk-critical{background:#3f0b0b!important;border-color:#7f1d1d!important;color:#fff!important}.confidence-chip{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.35rem .65rem;background:#edf7ff;border:1px solid #bfe0ff;font-weight:800;color:#075985}.heat-low{background:#eafaf0}.heat-med{background:#fff8e6}.heat-high{background:#fff1f2}.heat-critical{background:#fee2e2;color:#7f1d1d;font-weight:800}.table{font-size:.88rem}.table thead th{background:#e8f2fb;color:#0b2d4d}.sticky-tools{position:sticky;top:12px;z-index:10}.chip{display:inline-block;border-radius:999px;background:#e7f4ff;color:#005990;padding:.25rem .6rem;margin:.15rem;font-size:.78rem;font-weight:700}
+    .step{display:flex;align-items:center;gap:.7rem}.step-number{background:var(--blue);color:#fff;border-radius:50%;height:34px;width:34px;display:grid;place-items:center;font-weight:800}.hidden{display:none!important}.log-box{max-height:320px;overflow:auto}.item-row{background:#f9fcff;border:1px solid #dcebf8;border-radius:16px;padding:14px;margin-bottom:10px}.auto-list{max-height:220px;overflow:auto}.footer-note{font-size:.78rem;color:#6d7f91}.source-note{background:#fff;border-left:5px solid var(--teal);border-radius:14px;padding:12px;color:#32506a}.nav-pills .nav-link{border-radius:12px;font-weight:800}.nav-pills .nav-link.active{background:var(--blue)}
+    @media print{.no-print{display:none!important}.card{box-shadow:none;border:1px solid #ddd}.hero{border-radius:0}}
+  </style>
+</head>
+<body>
+<header class="hero p-4 p-lg-5 mb-4">
+  <div class="container-fluid">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <span class="brand-pill mb-3"><i class="bi bi-shield-check"></i> Healthcare Insurance AI Governance Prototype</span>
+        <h1 class="display-6 fw-bold mb-2">AI-Powered Smart Prior Authorization & Abuse Detection System</h1>
+        <p class="lead mb-0">Single-provider, single-category claim authorization with explainable scoring, Cairo-network logic, HITL reviewer validation, audit logs, and PDF outputs.</p>
+      </div>
+      <div class="text-end">
+        <div class="brand-pill"><i class="bi bi-person-check"></i> AI advisory only</div><br>
+        <div class="brand-pill mt-2"><i class="bi bi-building-check"></i> GAHAR · FRA · IFU · Company Policy</div>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="container-fluid pb-5">
+  <div class="row g-4">
+    <aside class="col-xl-3">
+      <div class="card p-3 sticky-tools no-print">
+        <h5 class="section-title"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h5>
+        <div class="row g-2 mt-1">
+          <div class="col-6"><div class="metric"><small>Total</small><h3 id="mTotal">0</h3></div></div>
+          <div class="col-6"><div class="metric"><small>Approved</small><h3 id="mApproved">0</h3></div></div>
+          <div class="col-6"><div class="metric"><small>Partial</small><h3 id="mPartial">0</h3></div></div>
+          <div class="col-6"><div class="metric"><small>Rejected</small><h3 id="mRejected">0</h3></div></div>
+          <div class="col-6"><div class="metric"><small>Escalated</small><h3 id="mEscalated">0</h3></div></div>
+          <div class="col-6"><div class="metric"><small>High Risk</small><h3 id="mHigh">0</h3></div></div>
+        </div>
+        <hr>
+        <h6 class="fw-bold">Load Demo Claim</h6>
+        <select id="demoSelect" class="form-select mb-2"></select>
+        <button class="btn btn-outline-primary w-100 mb-2" onclick="loadDemo()"><i class="bi bi-magic me-1"></i>Load demo</button>
+        <button class="btn btn-outline-secondary w-100" onclick="resetAll()"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset form</button>
+        <hr>
+        <div class="source-note"><strong>Policy note:</strong><br>One provider can submit multiple items only within its own category. Mixed pharmacy/lab/scan claims are blocked unless hospital-based and clinically justified.</div>
+      </div>
+    </aside>
+
+    <section class="col-xl-9">
+      <ul class="nav nav-pills mb-3 no-print" id="mainTabs">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabClaim">1. Claim Request</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabDecision">2. AI Decision</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabReview">3. Final Reviewer</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabLogs">4. Logs</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabAdvanced">5. Advanced Analytics</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabRules">Policy & Criteria</button></li>
+      </ul>
+
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="tabClaim">
+          <div class="card p-4 mb-4">
+            <div class="step mb-3"><span class="step-number">1</span><div><h4 class="section-title mb-0">Claim Form</h4><div class="muted">Single provider origin, one service category, multiple allowed items in same category.</div></div></div>
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label">Claim number</label><input id="claimNo" class="form-control" value="" readonly></div>
+              <div class="col-md-3"><label class="form-label">Authorization number</label><input id="authNo" class="form-control" value="" readonly></div>
+              <div class="col-md-3"><label class="form-label">Provider type</label><select id="providerType" class="form-select" onchange="onProviderTypeChange()"></select></div>
+              <div class="col-md-3"><label class="form-label">Provider name</label><select id="providerName" class="form-select"></select></div>
+              <div class="col-md-3"><label class="form-label">Network status</label><select id="networkStatus" class="form-select"><option>In Cairo Network</option><option>Out of Network</option></select></div>
+              <div class="col-md-3"><label class="form-label">Service category</label><select id="serviceType" class="form-select" onchange="onServiceTypeChange()"></select></div>
+              <div class="col-md-3"><label class="form-label">Case type</label><select id="caseType" class="form-select"><option>Ordinary</option><option>Emergency</option><option>Acute</option><option>Chronic</option><option>Critical</option></select></div>
+              <div class="col-md-3"><label class="form-label">Requested date</label><input id="requestedDate" type="date" class="form-control"></div>
+            </div>
+          </div>
+
+          <div class="card p-4 mb-4">
+            <h5 class="section-title"><i class="bi bi-person-vcard me-2"></i>Patient & Policy Data</h5>
+            <div class="source-note mb-3"><strong>Demo note:</strong> Account names in demo cases are fictional sample labels inspired by well-known organizations in Egypt for educational testing only; they are not real client data.</div>
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label">Patient name</label><input id="patientName" class="form-control" value="Ahmed Hassan"></div>
+              <div class="col-md-3"><label class="form-label">Member ID</label><input id="memberId" class="form-control" value="M-10001"></div>
+              <div class="col-md-3"><label class="form-label">Account name <span class="text-muted small">(demo sample)</span></label><input id="accountName" class="form-control" value="Samsung Egypt Demo Account"></div>
+              <div class="col-md-2"><label class="form-label">Date of birth</label><input id="dob" type="date" class="form-control" onchange="calcAge()"></div>
+              <div class="col-md-1"><label class="form-label">Age</label><input id="age" class="form-control" readonly></div>
+              <div class="col-md-3"><label class="form-label">Gender</label><select id="gender" class="form-select"><option>Male</option><option>Female</option></select></div>
+              <div class="col-md-3"><label class="form-label">Insurance level</label><select id="level" class="form-select" onchange="setCeiling()"><option value="300000">Level A - 300,000 EGP</option><option value="200000">Level B - 200,000 EGP</option><option value="100000">Level C - 100,000 EGP</option></select></div>
+              <div class="col-md-3"><label class="form-label">Annual ceiling</label><input id="ceiling" class="form-control" readonly></div>
+              <div class="col-md-3"><label class="form-label">Used amount this year</label><input id="usedAmount" type="number" class="form-control" value="12000"></div>
+              <div class="col-md-3"><label class="form-label">Remaining balance</label><input id="remaining" class="form-control" readonly></div>
+              <div class="col-md-3"><label class="form-label">Card start date</label><input id="cardIssue" type="date" class="form-control" onchange="enforceCardOneYearFromStart()"></div>
+              <div class="col-md-3"><label class="form-label">Card end date</label><input id="cardExpiry" type="date" class="form-control" readonly></div>
+              <div class="col-md-3"><label class="form-label">Contract start</label><input id="contractStart" type="date" class="form-control" readonly></div>
+              <div class="col-md-3"><label class="form-label">Contract end</label><input id="contractEnd" type="date" class="form-control" readonly></div>
+              <div class="col-md-4"><label class="form-label">Diagnosis</label><input id="diagnosis" list="diagnosisList" class="form-control" value="Type 2 diabetes mellitus" oninput="syncDiagnosisToICD(); renderRelatedPanels();"><datalist id="diagnosisList"></datalist></div>
+              <div class="col-md-3"><label class="form-label">ICD-10 code</label><input id="icd10" list="icdList" class="form-control" value="E11.9" oninput="syncICDToDiagnosis(); renderRelatedPanels();"><datalist id="icdList"></datalist></div>
+              <div class="col-md-5"><label class="form-label">Medical indication</label><input id="indication" class="form-control" value="Routine follow-up according to medical necessity"></div>
+              <div class="col-md-3"><label class="form-label">Supporting documents</label><select id="docs" class="form-select"><option>Yes</option><option>No</option></select></div>
+              <div class="col-md-3"><label class="form-label">Previous claims count/year</label><input id="prevClaims" type="number" class="form-control" value="3"></div>
+              <div class="col-md-3"><label class="form-label">Previous similar requests</label><select id="prevSimilar" class="form-select"><option>No</option><option>Yes</option></select></div>
+              <div class="col-md-3"><label class="form-label">Previous rejected claims</label><select id="prevRejected" class="form-select"><option>No</option><option>Yes</option></select></div>
+              <div class="col-md-3"><label class="form-label">Previous abuse history</label><select id="abuseHistory" class="form-select"><option>No</option><option>Yes</option></select></div>
+              <div class="col-md-9"><label class="form-label">Special comment</label><input id="specialComment" class="form-control" placeholder="Optional special approval/rejection note"></div>
+            </div>
+          </div>
+
+          <div class="card p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div><h5 class="section-title mb-0"><i class="bi bi-basket2 me-2"></i>Requested Items</h5><div class="muted">Add multiple medications OR multiple labs OR multiple scans, but only within the selected provider category.</div></div>
+              <button class="btn btn-primary" onclick="addItem()"><i class="bi bi-plus-circle me-1"></i>Add Item</button>
+            </div>
+            <div id="itemsContainer" class="mt-3"></div>
+            <div class="row g-3 align-items-end mt-1">
+              <div class="col-md-3"><label class="form-label">Total requested cost</label><input id="totalRequested" class="form-control" readonly></div>
+              <div class="col-md-3"><button class="btn btn-success w-100" onclick="evaluateClaim()"><i class="bi bi-cpu me-1"></i>Evaluate Authorization</button></div>
+              <div class="col-md-3"><button class="btn btn-outline-info w-100" onclick="suggestItems()"><i class="bi bi-lightbulb me-1"></i>Suggest related items</button></div>
+              <div class="col-md-3"><button class="btn btn-outline-danger w-100" onclick="clearItems()"><i class="bi bi-trash me-1"></i>Clear items</button></div>
+            </div>
+            <div id="suggestBox" class="mt-3"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tabDecision">
+          <div class="card p-4 mb-4">
+            <div class="step mb-3"><span class="step-number">2</span><div><h4 class="section-title mb-0">AI Decision Output</h4><div class="muted">Explainable recommendation before human validation.</div></div></div>
+            <div id="decisionOutput" class="risk-badge risk-low">No evaluation yet. Complete the claim form and click Evaluate Authorization.</div>
+            <div class="mt-4" id="perItemOutput"></div>
+            <div class="mt-4" id="scoreOutput"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tabReview">
+          <div class="card p-4 mb-4">
+            <div class="step mb-3"><span class="step-number">3</span><div><h4 class="section-title mb-0">Human-in-the-Loop Final Reviewer</h4><div class="muted">AI is advisory only. Final validation is required by an authorized reviewer.</div></div></div>
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label">Reviewer name</label><input id="reviewerName" class="form-control" value="Medical Approval Officer"></div>
+              <div class="col-md-3"><label class="form-label">Reviewer role</label><select id="reviewerRole" class="form-select"><option>Medical Approval Officer</option><option>Senior Medical Reviewer</option><option>Claims Supervisor</option><option>Medical Director</option></select></div>
+              <div class="col-md-3"><label class="form-label">Final reviewer decision</label><select id="finalDecision" class="form-select"><option>Final Approval</option><option>Partial Approval</option><option>Final Rejection</option><option>Escalate to Senior Reviewer</option></select></div>
+              <div class="col-md-3"><label class="form-label">Partial approval cost</label><input id="reviewPartialCost" type="number" class="form-control" value="0"></div>
+              <div class="col-md-6"><label class="form-label">Cause of rejection / partial approval</label><input id="reviewCause" class="form-control" placeholder="Write reviewer justification"></div>
+              <div class="col-md-6"><label class="form-label">Reviewer comments</label><input id="reviewComments" class="form-control" placeholder="Reviewer notes"></div>
+              <div class="col-md-4"><button class="btn btn-success w-100" onclick="saveFinalDecision()"><i class="bi bi-save me-1"></i>Save Final Decision to Logs</button></div>
+              <div class="col-md-4"><button class="btn btn-outline-primary w-100" onclick="exportPDF('Approval')"><i class="bi bi-file-earmark-pdf me-1"></i>Export Approval PDF</button></div>
+              <div class="col-md-4"><button class="btn btn-outline-danger w-100" onclick="exportPDF('Rejection')"><i class="bi bi-file-earmark-x me-1"></i>Export Rejection PDF</button></div>
+            </div>
+            <div id="reviewSaved" class="mt-3"></div>
+            <div id="partialItemReviewPanel" class="mt-4"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tabLogs">
+          <div class="card p-4 mb-4">
+            <h4 class="section-title"><i class="bi bi-journal-check me-2"></i>Audit Logs</h4>
+            <ul class="nav nav-tabs no-print" role="tablist">
+              <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#logAll">Full Audit</button></li>
+              <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#logApproval">Approval</button></li>
+              <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#logPartial">Partial</button></li>
+              <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#logReject">Rejection</button></li>
+              <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#logEscalation">Escalation</button></li>
+            </ul>
+            <div class="tab-content pt-3">
+              <div class="tab-pane fade show active" id="logAll"><div class="log-box" id="logAllTable"></div></div>
+              <div class="tab-pane fade" id="logApproval"><div class="log-box" id="logApprovalTable"></div></div>
+              <div class="tab-pane fade" id="logPartial"><div class="log-box" id="logPartialTable"></div></div>
+              <div class="tab-pane fade" id="logReject"><div class="log-box" id="logRejectTable"></div></div>
+              <div class="tab-pane fade" id="logEscalation"><div class="log-box" id="logEscalationTable"></div></div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="tab-pane fade" id="tabAdvanced">
+          <div class="card p-4 mb-4">
+            <h4 class="section-title"><i class="bi bi-graph-up-arrow me-2"></i>Advanced Analytics & Governance Intelligence</h4>
+            <div class="muted mb-3">Enterprise-style monitoring layer added without changing the core authorization workflow.</div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-3"><div class="metric"><small>Approval Rate</small><h3 id="advApprovalRate">0%</h3></div></div>
+              <div class="col-md-3"><div class="metric"><small>Override Rate</small><h3 id="advOverrideRate">0%</h3></div></div>
+              <div class="col-md-3"><div class="metric"><small>Avg. Turnaround</small><h3 id="advTAT">0m</h3></div></div>
+              <div class="col-md-3"><div class="metric"><small>Fraud / Abuse Rate</small><h3 id="advFraudRate">0%</h3></div></div>
+            </div>
+            <div class="row g-3">
+              <div class="col-lg-6">
+                <div class="card p-3 border h-100">
+                  <h6 class="section-title"><i class="bi bi-person-badge me-1"></i>Reviewer Performance Dashboard</h6>
+                  <div id="reviewerPerformance"></div>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="card p-3 border h-100">
+                  <h6 class="section-title"><i class="bi bi-building-exclamation me-1"></i>Provider Fraud / Utilization Heatmap</h6>
+                  <div id="providerHeatmap"></div>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="card p-3 border h-100">
+                  <h6 class="section-title"><i class="bi bi-clock-history me-1"></i>Patient Claim Timeline</h6>
+                  <div class="row g-2 mb-2"><div class="col-8"><input id="timelineSearch" class="form-control form-control-sm" placeholder="Search member ID or patient name"></div><div class="col-4"><button class="btn btn-sm btn-outline-primary w-100" onclick="renderTimeline()">Search</button></div></div>
+                  <div id="claimTimeline" class="small"></div>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="card p-3 border h-100">
+                  <h6 class="section-title"><i class="bi bi-funnel me-1"></i>Search / Filter Audit Logs</h6>
+                  <div class="row g-2 mb-2"><div class="col-8"><input id="auditSearch" class="form-control form-control-sm" placeholder="Patient, provider, diagnosis, risk, decision"></div><div class="col-4"><button class="btn btn-sm btn-outline-primary w-100" onclick="filterAdvancedLogs()">Filter</button></div></div>
+                  <div id="advancedLogSearch" class="log-box"></div>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="card p-3 border h-100">
+                  <h6 class="section-title"><i class="bi bi-lightbulb me-1"></i>AI Learning Feedback Loop</h6>
+                  <div id="feedbackLoopPanel" class="source-note"></div>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="card p-3 border h-100">
+                  <h6 class="section-title"><i class="bi bi-shield-lock me-1"></i>Role-Based Access Simulation</h6>
+                  <select id="roleSimulation" class="form-select mb-2" onchange="renderRoleAccess()"><option>Medical Approval Officer</option><option>Senior Medical Reviewer</option><option>Claims Supervisor</option><option>Medical Director</option><option>Compliance Auditor</option></select>
+                  <div id="roleAccessPanel" class="source-note"></div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="card p-3 border">
+                  <h6 class="section-title"><i class="bi bi-file-earmark-arrow-down me-1"></i>Analytics Export</h6>
+                  <button class="btn btn-outline-success me-2" onclick="exportAdvancedAnalyticsPDF()"><i class="bi bi-file-earmark-pdf me-1"></i>Export Analytics PDF</button>
+                  <button class="btn btn-outline-primary" onclick="exportAdvancedAnalyticsCSV()"><i class="bi bi-filetype-csv me-1"></i>Export Audit CSV</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tabRules">
+          <div class="card p-4 mb-4">
+            <h4 class="section-title"><i class="bi bi-shield-lock me-2"></i>Policy, Risk Criteria & Data Libraries</h4>
+            <div class="row g-3">
+              <div class="col-lg-6"><div class="source-note h-100"><strong>Not covered / Exclusions</strong><br>Sexual diseases or sexual desire/performance, nutrition-only diagnoses without necessity, pandemic disease such as COVID-19 when excluded, cosmetic/plastic interventions, LASIK/cosmetic eye correction, cosmetic medications, sensitivity skin tests unless justified, multivitamins without evidence, medical equipment unless explicitly covered, catastrophic-event-related conditions if excluded, and requests without clear guideline support.</div></div>
+              <div class="col-lg-6"><div class="source-note h-100"><strong>Special limits</strong><br>Eyeglasses 2,000 EGP/contract year; dental 4,000 EGP/contract year; physiotherapy 12 sessions/request; surgery max approval 50,000 EGP/request unless senior approval. Medication, dental, and optical copayment 20%; other services 0%.</div></div>
+            </div>
+            <hr>
+            <h5 class="section-title">Risk Score Formula</h5>
+            <p class="mb-2"><strong>Operational Risk Score = Policy Risk + Medical Necessity Risk + Provider/Utilization Risk.</strong><br><strong>Abuse Risk Score = sum of abuse indicators separately.</strong><br><strong>Final Combined Risk Score = Operational Risk Score + Abuse Risk Score.</strong></p>
+            <div><span class="chip">0–7 Green Low</span><span class="chip">8–14 Yellow Moderate</span><span class="chip">15–24 Red High</span><span class="chip">25+ Critical / Extreme</span></div>
+            <div class="row g-3 mt-2">
+              <div class="col-lg-7">
+                <div class="card p-3 h-100 border">
+                  <h6 class="section-title mb-2"><i class="bi bi-clipboard-pulse me-1"></i>Full Operational Risk Scoring Sheet</h6>
+                  <div class="muted mb-2">Operational Risk = Policy Risk + Medical Necessity Risk + Provider/Utilization Risk.</div>
+                  <div id="operationalScoreSheet"></div>
+                </div>
+              </div>
+              <div class="col-lg-5">
+                <div class="card p-3 h-100 border">
+                  <h6 class="section-title mb-2"><i class="bi bi-shield-exclamation me-1"></i>Full Abuse Risk Scoring Sheet</h6>
+                  <div class="muted mb-2">Abuse risk is calculated as a separate score, then added to operational risk in the final combined score.</div>
+                  <div id="abuseScoreSheet"></div>
+                </div>
+              </div>
+            </div>
+            <div class="source-note mt-3"><strong>Card validity rule:</strong> Every card starts on the first day of a selected month and is valid for one year only. Example: 2026-02-01 to 2027-01-31.</div>
+            <div class="source-note mt-3"><strong>SMART on FAIR Level 4 Compatibility:</strong><br>
+              <ul class="mb-0 mt-2">
+                <li><strong>Findable:</strong> every claim uses unique claim number, authorization number, member ID, ICD-10 diagnosis, provider, and item-level identifiers for search and audit.</li>
+                <li><strong>Accessible:</strong> role-based access simulation separates reviewer, senior reviewer, claims supervisor, medical director, and compliance auditor permissions.</li>
+                <li><strong>Interoperable:</strong> the data model uses standardized, structured claim, patient, coverage, provider, service-item, authorization, and audit-event fields to support controlled exchange and governance.</li>
+                <li><strong>Reusable:</strong> all AI recommendations, reviewer decisions, risk factors, timestamps, item-level outcomes, and PDF/CSV exports are structured for governance review and future model learning.</li>
+              </ul>
+            </div>
+            <hr>
+            <h5 class="section-title">Available Libraries</h5>
+            <div class="row g-3">
+              <div class="col-md-4"><button class="btn btn-outline-primary w-100" onclick="showLibrary('labs')">Show lab price list</button></div>
+              <div class="col-md-4"><button class="btn btn-outline-primary w-100" onclick="showLibrary('scans')">Show scan/MRI panel</button></div>
+              <div class="col-md-4"><button class="btn btn-outline-primary w-100" onclick="showLibrary('meds')">Show medication examples</button></div>
+              <div class="col-md-4"><button class="btn btn-outline-secondary w-100" onclick="showLibrary('icds')">Show ICD-10 panel</button></div>
+              <div class="col-md-4"><button class="btn btn-outline-secondary w-100" onclick="showLibrary('services')">Show other services</button></div>
+            </div>
+            <div id="libraryOutput" class="mt-3 auto-list"></div>
+            <p class="footer-note mt-3">Reference basis: uploaded prompt specification and laboratory price list file; scan list follows the uploaded scan PDF images; final deployment must replace demo network/medicine data with validated contracted provider and price master data.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const today = new Date();
+const fmt = n => Number(n||0).toLocaleString('en-US');
+function randDigits(len){return Array.from({length:len},()=>Math.floor(Math.random()*10)).join('')}
+function randomClaimNo(){return 'CLM-' + today.getFullYear() + '-' + randDigits(6)}
+function randomAuthNo(){return 'AUTH-' + today.getFullYear() + '-' + randDigits(7)}
+function generateClaimIdentifiers(){document.getElementById('claimNo').value=randomClaimNo();document.getElementById('authNo').value=randomAuthNo();}
+function iso(d){d=new Date(d); const y=d.getFullYear(); const m=String(d.getMonth()+1).padStart(2,'0'); const day=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${day}`}
+function addDays(n){let d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+function addYears(n){let d=new Date();d.setFullYear(d.getFullYear()+n);return iso(d)}
+function firstDayOfMonthOffset(offset){let d=new Date(today.getFullYear(), today.getMonth()+offset, 1);return d;}
+function cardEndFromStart(startDate){let d=new Date(startDate);d.setFullYear(d.getFullYear()+1);d.setDate(d.getDate()-1);return d;}
+function setCardPeriod(offset){let start=firstDayOfMonthOffset(offset);let end=cardEndFromStart(start);document.getElementById('cardIssue').value=iso(start);document.getElementById('cardExpiry').value=iso(end);document.getElementById('contractStart').value=iso(start);document.getElementById('contractEnd').value=iso(end);}
+function enforceCardOneYearFromStart(){let start=new Date(val('cardIssue'));if(isNaN(start))return;start=new Date(start.getFullYear(),start.getMonth(),1);let end=cardEndFromStart(start);document.getElementById('cardIssue').value=iso(start);document.getElementById('cardExpiry').value=iso(end);document.getElementById('contractStart').value=iso(start);document.getElementById('contractEnd').value=iso(end);}
+function cardDurationIsOneYear(){let start=new Date(val('cardIssue'));let end=new Date(val('cardExpiry'));if(isNaN(start)||isNaN(end))return false;let expected=cardEndFromStart(start);return iso(end)===iso(expected);}
+function cardStartsFirstDay(){let start=new Date(val('cardIssue'));return !isNaN(start)&&start.getDate()===1;}
+function cardIsValidToday(){let start=new Date(val('cardIssue'));let end=new Date(val('cardExpiry'));return !isNaN(start)&&!isNaN(end)&&today>=start&&today<=end;}
+
+const providerTypes = ['Pharmacy','Lab Center','Scan/Radiology Center','Physiotherapy Center','Dental Center','Optical Center','Hospital'];
+const allServices = ['Medication dispensing','Lab request','Scan request','Physiotherapy','Dental','Optical','Surgery','Ward admission','ICU admission','Emergency','Other hospital intervention'];
+const providers = {
+ 'Pharmacy':['El Ezaby Pharmacy - Heliopolis','Seif Pharmacy - Nasr City','Roshdy Pharmacy - Maadi','Misr Pharmacy - Cairo','19011 Pharmacy - Cairo'],
+ 'Lab Center':['Al Borg Lab - Cairo','Al Mokhtabar Lab - Cairo','Royal Lab - Cairo','Cairo Lab Center','Grand Hospital Lab'],
+ 'Scan/Radiology Center':['Alfa Scan - Cairo','Cairo Scan - Heliopolis','TechnoScan - Nasr City','Grand Hospital Radiology','Nile Scan Center'],
+ 'Physiotherapy Center':['Cairo Physiotherapy Center','MoveWell Physio - Cairo','Grand Hospital Physiotherapy','Rehab Plus Center','OrthoCare Physio'],
+ 'Dental Center':['Cairo Dental Center','Smile Care Dental - Cairo','Grand Dental Unit','Dental House - Heliopolis','Bright Smile Dental'],
+ 'Optical Center':['Magrabi Optical - Cairo','Baraka Optics - Cairo','Cairo Optical Center','Grand Optical Unit','Optic House'],
+ 'Hospital':['Grand Hospital Cairo','Cairo Medical Hospital','Nile Specialized Hospital','Heliopolis Medical Center','New Cairo Hospital']
+};
+const serviceByProvider = {
+ 'Pharmacy':['Medication dispensing'],
+ 'Lab Center':['Lab request'],
+ 'Scan/Radiology Center':['Scan request'],
+ 'Physiotherapy Center':['Physiotherapy'],
+ 'Dental Center':['Dental'],
+ 'Optical Center':['Optical'],
+ 'Hospital':['Surgery','Ward admission','ICU admission','Emergency','Other hospital intervention','Scan request','Lab request']
+};
+const icds=[['E11.9','Type 2 diabetes mellitus'],['I10','Essential hypertension'],['M17.9','Osteoarthritis of knee'],['J18.9','Pneumonia'],['K80.2','Gallstones'],['N18.9','Chronic kidney disease'],['E03.9','Hypothyroidism'],['M06.9','Rheumatoid arthritis'],['H52.1','Myopia'],['K02.9','Dental caries'],['O80','Normal delivery'],['S72.0','Fracture of femur'],['I21.9','Acute myocardial infarction'],['U07.1','COVID-19'],['E66.9','Obesity'],['N39.0','Urinary tract infection'],['D50.9','Iron deficiency anemia'],['C50.9','Breast cancer'],['B18.2','Chronic viral hepatitis C'],['H26.9','Cataract'],['K35.8','Acute appendicitis'],['K02.1','Dental caries of dentine'],['M54.5','Low back pain'],['M25.5','Joint pain'],['R50.9','Fever unspecified'],['R10.9','Abdominal pain'],['R07.9','Chest pain'],['G43.9','Migraine'],['J45.9','Asthma'],['J02.9','Acute pharyngitis'],['A09','Infectious gastroenteritis'],['E78.5','Hyperlipidemia'],['I25.1','Ischemic heart disease'],['H40.9','Glaucoma'],['H52.2','Astigmatism'],['O24.4','Gestational diabetes'],['Z34.9','Pregnancy supervision'],['Z00.0','General medical examination'],['R73.9','Hyperglycemia'],['M51.9','Intervertebral disc disorder'],['S83.2','Meniscus tear']];
+const labs=[
+['Glucose (fasting)',85,'Diabetes & Metabolic'],['Glucose (2 hr post prandial)',85,'Diabetes & Metabolic'],['Glucose (random)',85,'Diabetes & Metabolic'],['OGTT',390,'Diabetes & Metabolic'],['HbA1c',210,'Diabetes & Metabolic'],['Urea/BUN',105,'Kidney'],['Creatinine',110,'Kidney'],['Creatinine Clearance',185,'Kidney'],['Uric Acid',110,'Kidney'],['eGFR',0,'Kidney'],['Bilirubin Total',80,'Liver'],['Bilirubin Direct',80,'Liver'],['Total Protein',130,'Liver'],['Albumin',130,'Liver'],['ALT (GPT)',110,'Liver'],['AST (GOT)',110,'Liver'],['Alkaline Phosphatase',110,'Liver'],['Gamma GT (GGT)',160,'Liver'],['Total Cholesterol',110,'Lipid'],['HDL',130,'Lipid'],['Lipid Profile / LDL',390,'Lipid'],['Triglycerides',110,'Lipid'],['CK-MB',195,'Cardiac'],['Troponin I Quantitative',520,'Cardiac'],['Troponin I Qualitative',390,'Cardiac'],['LDH',185,'Cardiac'],['Sodium',160,'Electrolytes'],['Potassium',160,'Electrolytes'],['Chloride',160,'Electrolytes'],['Calcium Total',130,'Electrolytes'],['Ionized Calcium',320,'Electrolytes'],['Magnesium',130,'Electrolytes'],['Phosphorus',110,'Electrolytes'],['CBC',250,'Hematology'],['ESR',100,'Hematology'],['Platelets',100,'Hematology'],['Hemoglobin',100,'Hematology'],['Hematocrit',100,'Hematology'],['Reticulocyte Count',65,'Hematology'],['Blood Film',65,'Hematology'],['Blood Group ABO/Rh',160,'Hematology'],['Iron',130,'Iron'],['TIBC',130,'Iron'],['Ferritin',275,'Iron'],['PT',170,'Coagulation'],['PTT',170,'Coagulation'],['D-Dimer',780,'Coagulation'],['Fibrinogen',235,'Coagulation'],['TSH',275,'Hormones'],['Free T3/T4',210,'Hormones'],['FSH',275,'Hormones'],['LH',275,'Hormones'],['Estradiol',220,'Hormones'],['Progesterone',190,'Hormones'],['Testosterone Total',255,'Hormones'],['Testosterone Free',535,'Hormones'],['Insulin',255,'Hormones'],['Cortisol AM/PM',320,'Hormones'],['Prolactin',220,'Hormones'],['HAV IgM',275,'Viral'],['HBsAg',260,'Viral'],['HBsAb',260,'Viral'],['HCV Ab',300,'Viral'],['HIV Ab',320,'Viral'],['HCV PCR',835,'Viral'],['HBV DNA PCR',935,'Viral'],['RF',190,'Autoimmune'],['ASOT',180,'Autoimmune'],['CRP',180,'Autoimmune'],['hs-CRP',320,'Autoimmune'],['ANA Quantitative',390,'Autoimmune'],['ANA Qualitative',195,'Autoimmune'],['Anti-dsDNA ELISA',470,'Autoimmune'],['Anti-dsDNA IF',235,'Autoimmune'],['ANCA',445,'Autoimmune'],['Anti CCP',600,'Autoimmune'],['CEA',340,'Tumor'],['CA 19-9',340,'Tumor'],['CA 15-3',340,'Tumor'],['CA 125',340,'Tumor'],['PSA Total',260,'Tumor'],['PSA Free',260,'Tumor'],['AFP',340,'Tumor'],['Urine C&S',210,'Microbiology'],['Stool C&S',210,'Microbiology'],['Sputum C&S',300,'Microbiology'],['Blood C&S',650,'Microbiology'],['Pus C&S',300,'Microbiology'],['Throat Swab C&S',300,'Microbiology'],['Urine Analysis',80,'Urine/Stool'],['Stool Analysis',65,'Urine/Stool'],['Occult Blood Stool',100,'Urine/Stool'],['Microalbumin Urine',320,'Urine/Stool'],['Protein/Creatinine Ratio',195,'Urine/Stool'],['Vitamin D',1040,'Vitamins'],['Vitamin B12',600,'Vitamins'],['Folic Acid',550,'Vitamins'],['Zinc',300,'Vitamins'],['COVID-19 IgG/IgM',470,'COVID'],['COVID-19 Titre',780,'COVID'],['COVID-19 PCR',3120,'COVID'],['CBC + RBS + Creatinine + ALT + PT + HBsAg + HCV Ab + HIV',1300,'Panel'],['CBC + RBS + Creatinine + ALT + PT',520,'Panel'],['CBC + PT + PTT',455,'Panel']
+];
+const scans=[
+['X-Ray Nasal Bone 2 Views',445,'X-Ray'],['X-Ray Skull 2 Views',445,'X-Ray'],['X-Ray PNS',445,'X-Ray'],['X-Ray Mandible 2 Views',445,'X-Ray'],['X-Ray Hand 2 Views',445,'X-Ray'],['X-Ray Wrist 2 Views',420,'X-Ray'],['X-Ray Knee Joint 2 Views',455,'X-Ray'],['X-Ray Knee Joint 3 Views',650,'X-Ray'],['X-Ray Chest 1 View',325,'X-Ray'],['X-Ray Chest 2 Views',520,'X-Ray'],['X-Ray Abdomen 1 View',390,'X-Ray'],['X-Ray Abdomen 2 Views',650,'X-Ray'],['X-Ray HSG',2665,'X-Ray'],['CT Brain',845,'CT'],['CT Brain with contrast',1040,'CT'],['CT Brain and facial bones',1170,'CT'],['CT Orbit',1300,'CT'],['CT PNS',845,'CT'],['CT Chest',1170,'CT'],['CT Abdomen',1560,'CT'],['CT Pelvis',1560,'CT'],['CT Abdomen & Pelvis',1950,'CT'],['CT Knee Joint',1300,'CT'],['CT Whole Spine',3250,'CT'],['CTA Whole Aorta',3250,'CTA'],['CTA Cerebral',3250,'CTA'],['CTA Cerebral + Carotids',3900,'CTA'],['CTA Pulmonary Artery',2600,'CTA'],['CT Guided Tru-Cut Biopsy',5200,'CT Procedure'],['US Abdomen',400,'Ultrasound'],['US Breast One Side',520,'Ultrasound'],['US Abdomen & Pelvis',910,'Ultrasound'],['US Thyroid gland',845,'Ultrasound'],['US Neck',845,'Ultrasound'],['US Knee Joint',1040,'Ultrasound'],['Fibroscan',1300,'Ultrasound'],['US Venous Duplex One Side Lower Limb',910,'Duplex'],['US Arterial Duplex One Side Lower Limb',1040,'Duplex'],['US Carotid & Vertebral Duplex',1170,'Duplex'],['US Orbit',845,'Ultrasound'],['US Pelvis',520,'Ultrasound'],['US Chest Wall',520,'Ultrasound'],['Doppler Lower Limb Venous',910,'Duplex'],['Doppler Lower Limb Arterial',1040,'Duplex'],
+['MRI Brain',2500,'MRI'],['MRI Brain with contrast',3500,'MRI'],['MRI Pituitary',3000,'MRI'],['MRI Orbit',3000,'MRI'],['MRI Neck',3200,'MRI'],['MRI Cervical Spine',2800,'MRI'],['MRI Dorsal Spine',2800,'MRI'],['MRI Lumbar Spine',2800,'MRI'],['MRI Whole Spine',6500,'MRI'],['MRI Shoulder',3000,'MRI'],['MRI Elbow',3000,'MRI'],['MRI Wrist',3000,'MRI'],['MRI Hand',3000,'MRI'],['MRI Hip',3200,'MRI'],['MRI Knee',3000,'MRI'],['MRI Ankle',3000,'MRI'],['MRI Foot',3000,'MRI'],['MRI Abdomen',4200,'MRI'],['MRI Pelvis',4200,'MRI'],['MRI Breast',4500,'MRI'],['MRI Prostate',4500,'MRI'],['MRI MRCP',4300,'MRI'],['MRI Angiography',5000,'MRI'],['MRI Venography',5000,'MRI']
+];
+const meds=[['Cataflam 50mg Tablet','Tablet','50mg',95],['Augmentin 1g Tablet','Tablet','1g',220],['Glucophage 500mg Tablet','Tablet','500mg',60],['Concor 5mg Tablet','Tablet','5mg',85],['Lipitor 20mg Tablet','Tablet','20mg',210],['Euthyrox 100mcg Tablet','Tablet','100mcg',75],['Zithromax 500mg Tablet','Tablet','500mg',180],['Voltaren Gel','Gel','1%',80],['Panadol Extra Tablet','Tablet','500mg',55],['Humalog KwikPen','Injection','100IU/ml',1200],['Lantus Solostar','Injection','100IU/ml',1400],['Tobrex Eye Drops','Drops','0.3%',65],['Ventolin Inhaler','Inhaler','100mcg',95],['Nexium 40mg Tablet','Tablet','40mg',190],['Aspirin Protect 100mg','Tablet','100mg',45],['Janumet 50/1000mg Tablet','Tablet','50/1000mg',320],['Galvus Met 50/1000mg Tablet','Tablet','50/1000mg',295],['Tritace 5mg Capsule','Capsule','5mg',92],['Norvasc 5mg Tablet','Tablet','5mg',140],['Crestor 10mg Tablet','Tablet','10mg',260],['Plavix 75mg Tablet','Tablet','75mg',310],['Xarelto 20mg Tablet','Tablet','20mg',780],['Lasix 40mg Tablet','Tablet','40mg',50],['Controloc 40mg Tablet','Tablet','40mg',170],['Klacid 500mg Tablet','Tablet','500mg',240],['Dalacin C 300mg Capsule','Capsule','300mg',180],['Ciprocin 500mg Tablet','Tablet','500mg',120],['Aerius 5mg Tablet','Tablet','5mg',115],['Avamys Nasal Spray','Spray','27.5mcg',210],['Seretide Diskus','Inhaler','250/50',650],['Fucidin Cream','Cream','2%',85],['Mebo Ointment','Ointment','30g',95],['Refresh Tears Eye Drops','Drops','15ml',120],['Jardiance 25mg Tablet','Tablet','25mg',450],['Ozempic Pen','Injection','1mg',2500],['Forxiga 10mg Tablet','Tablet','10mg',480],['Nebilet 5mg Tablet','Tablet','5mg',160],['Atacand 16mg Tablet','Tablet','16mg',190],['Diamicron MR 60mg Tablet','Tablet','60mg',130],['Amaryl 3mg Tablet','Tablet','3mg',110],['Rocephin 1g Vial','Vial','1g',220],['Omnicef 300mg Capsule','Capsule','300mg',180],['Predsol Syrup','Syrup','15mg/5ml',80],['Maxitrol Eye Drops','Drops','5ml',90],['Cosopt Eye Drops','Drops','5ml',220],['Brufen 600mg Tablet','Tablet','600mg',70],['Arcoxia 90mg Tablet','Tablet','90mg',180],['Milga Advance Tablet','Tablet','',95]];
+const otherServices=[['Physiotherapy Session',350,'Physiotherapy'],['Physiotherapy Session Package',3500,'Physiotherapy'],['Dental Filling',650,'Dental'],['Dental Extraction',800,'Dental'],['Root Canal Treatment',2500,'Dental'],['Dental Scaling',500,'Dental'],['Eyeglasses Frame + Lenses',2000,'Optical'],['Optical Lenses',1200,'Optical'],['Open Appendicectomy',50000,'Surgery'],['Ward Admission - Private Room',1200,'Ward admission'],['ICU Admission Day',5500,'ICU admission'],['Emergency Consultation',350,'Emergency'],['Nebulizer Session',200,'Emergency'],['Dressing Minor',200,'Other hospital intervention'],['Dressing Medium',290,'Other hospital intervention'],['Dressing Major',475,'Other hospital intervention'],['ECG Routine',250,'Other hospital intervention'],['Echocardiography',1000,'Other hospital intervention'],['Colonoscopy Diagnostic',7000,'Other hospital intervention'],['Upper GIT Endoscopy Diagnostic',5575,'Other hospital intervention'],['Pre-Anesthesia Package',1700,'Other hospital intervention'],['Hospital Procedure',1500,'Other hospital intervention']];
+const demoAccounts=['Samsung Egypt Demo Account','Nestle Egypt Demo Account','AlAhly Sporting Club Demo Account','Pepsi Egypt Demo Account','Hassan Allam Demo Account','Vodafone Egypt Demo Account','Orange Egypt Demo Account','Siemens Egypt Demo Account','CIB Demo Account','Elsewedy Electric Demo Account'];
+// Expanded demo libraries — prices are prototype suggested prices and must be replaced by contracted master-price data in production.
+meds.push(
+['Actos 30mg Tablet','Tablet','30mg',185],['Trajenta 5mg Tablet','Tablet','5mg',410],['Levemir FlexPen','Injection','100IU/ml',1350],['Tresiba FlexTouch','Injection','100IU/ml',1650],['NovoRapid FlexPen','Injection','100IU/ml',1250],['Apidra SoloStar','Injection','100IU/ml',1180],['Co-Diovan 160/12.5mg Tablet','Tablet','160/12.5mg',240],['Exforge 5/160mg Tablet','Tablet','5/160mg',330],['Tenormin 50mg Tablet','Tablet','50mg',75],['Aprovel 150mg Tablet','Tablet','150mg',210],['Micardis 80mg Tablet','Tablet','80mg',290],['Amlo 10mg Tablet','Tablet','10mg',95],['Zestril 10mg Tablet','Tablet','10mg',80],['Lodoz 5/6.25mg Tablet','Tablet','5/6.25mg',155],['Coveram 5/5mg Tablet','Tablet','5/5mg',250],['Vastarel MR Tablet','Tablet','35mg',180],['Cordarone 200mg Tablet','Tablet','200mg',160],['Isoptin 80mg Tablet','Tablet','80mg',95],['Nitromint Spray','Spray','0.4mg',125],['Eliquis 5mg Tablet','Tablet','5mg',850],['Brilique 90mg Tablet','Tablet','90mg',720],['Zocor 20mg Tablet','Tablet','20mg',150],['Ezetrol 10mg Tablet','Tablet','10mg',280],['Atozet 10/20mg Tablet','Tablet','10/20mg',380],['Livazo 2mg Tablet','Tablet','2mg',290],['Sortis 40mg Tablet','Tablet','40mg',260],['Tavanic 500mg Tablet','Tablet','500mg',210],['Cefobid 1g Vial','Vial','1g',180],['Fortum 1g Vial','Vial','1g',190],['Unasyn 1.5g Vial','Vial','1.5g',145],['Flagyl 500mg Tablet','Tablet','500mg',55],['Flagyl Infusion','Infusion','500mg/100ml',70],['Ceftriaxone 1g Vial','Vial','1g',85],['Ospamox 1g Tablet','Tablet','1g',120],['Curam 1g Tablet','Tablet','1g',195],['Suprax 400mg Capsule','Capsule','400mg',260],['Moxiflox 400mg Tablet','Tablet','400mg',230],['Tamiflu 75mg Capsule','Capsule','75mg',480],['Symbicort Turbuhaler','Inhaler','160/4.5',680],['Pulmicort Nebules','Nebules','0.5mg',360],['Singulair 10mg Tablet','Tablet','10mg',220],['Xyzal 5mg Tablet','Tablet','5mg',120],['Clarinase Tablet','Tablet','',95],['Otrivin Nasal Drops','Drops','0.1%',55],['Rhinocort Nasal Spray','Spray','64mcg',240],['Solupred 20mg Tablet','Tablet','20mg',95],['Dexamethasone Ampoule','Ampoule','8mg/2ml',35],['Kenacort Ampoule','Ampoule','40mg/ml',85],['Movicol Sachet','Sachet','13.8g',165],['Duphalac Syrup','Syrup','120ml',105],['Motilium Tablet','Tablet','10mg',85],['Ganaton 50mg Tablet','Tablet','50mg',160],['Colona Tablet','Tablet','',95],['Spasmomen Tablet','Tablet','40mg',130],['Buscopan Tablet','Tablet','10mg',65],['Lacteol Fort Sachet','Sachet','',90],['Imodium Capsule','Capsule','2mg',70],['Ursofalk 250mg Capsule','Capsule','250mg',310],['Essentiale Forte Capsule','Capsule','300mg',220],['Rowachol Capsule','Capsule','',150],['Rowatinex Capsule','Capsule','',150],['Tamsulin 0.4mg Capsule','Capsule','0.4mg',180],['Cystone Tablet','Tablet','',115],['Ural Sachet','Sachet','',75],['Monuril Sachet','Sachet','3g',260],['Ciprobay 500mg Tablet','Tablet','500mg',210],['Macrobid Capsule','Capsule','100mg',190],['Zyloric 100mg Tablet','Tablet','100mg',65],['Feburic 80mg Tablet','Tablet','80mg',180],['Lyrica 75mg Capsule','Capsule','75mg',320],['Neurontin 300mg Capsule','Capsule','300mg',260],['Cymbalta 30mg Capsule','Capsule','30mg',340],['Sirdalud 2mg Tablet','Tablet','2mg',110],['Myolgin Capsule','Capsule','',95],['Apexidone 1mg Tablet','Tablet','1mg',120],['Cipralex 10mg Tablet','Tablet','10mg',260],['Stugeron 25mg Tablet','Tablet','25mg',80],['Betaserc 16mg Tablet','Tablet','16mg',210],['Topamax 25mg Tablet','Tablet','25mg',190],['Depakine Chrono 500mg Tablet','Tablet','500mg',180],['Keppra 500mg Tablet','Tablet','500mg',420],['Sinemet 25/250mg Tablet','Tablet','25/250mg',170],['Madopar 125mg Capsule','Capsule','125mg',210],['Eltroxin 100mcg Tablet','Tablet','100mcg',65],['Neo-Mercazole 5mg Tablet','Tablet','5mg',85],['Calcimate Tablet','Tablet','',95],['One Alpha 0.25mcg Capsule','Capsule','0.25mcg',150],['Calcium D3F Tablet','Tablet','',120],['Ferose F Tablet','Tablet','',95],['Ferro-6 Capsule','Capsule','',110],['Maltofer Syrup','Syrup','150ml',140],['Becozyme Tablet','Tablet','',80],['Centrum Tablet','Tablet','',280],['Systane Eye Drops','Drops','10ml',150],['Vigamox Eye Drops','Drops','5ml',110],['Nevanac Eye Drops','Drops','5ml',180],['Alphagan Eye Drops','Drops','5ml',170],['Xalatan Eye Drops','Drops','2.5ml',260]
+);
+icds.push(['E10.9','Type 1 diabetes mellitus'],['E78.0','Pure hypercholesterolemia'],['I50.9','Heart failure'],['I48.9','Atrial fibrillation'],['I63.9','Cerebral infarction'],['G40.9','Epilepsy'],['G20','Parkinson disease'],['F32.9','Major depressive disorder'],['F41.9','Anxiety disorder'],['K21.9','Gastro-esophageal reflux disease'],['K29.7','Gastritis'],['K76.0','Fatty liver'],['K74.6','Cirrhosis of liver'],['K52.9','Noninfective gastroenteritis'],['N20.0','Kidney stone'],['N30.0','Acute cystitis'],['N40','Benign prostatic hyperplasia'],['M54.2','Cervicalgia'],['M75.1','Rotator cuff syndrome'],['M23.2','Meniscus derangement'],['M51.1','Lumbar disc disorder with radiculopathy'],['S83.5','Sprain of knee cruciate ligament'],['S52.5','Fracture of lower end of radius'],['S42.0','Fracture of clavicle'],['H10.9','Conjunctivitis'],['H40.1','Open-angle glaucoma'],['H25.9','Senile cataract'],['J44.9','COPD'],['J20.9','Acute bronchitis'],['J30.9','Allergic rhinitis'],['R42','Dizziness and giddiness'],['R51','Headache'],['L20.9','Atopic dermatitis'],['L03.9','Cellulitis'],['D64.9','Anemia unspecified'],['C61','Malignant neoplasm of prostate'],['C18.9','Colon cancer'],['R97.2','Elevated PSA'],['R79.89','Other abnormal blood chemistry'],['Z51.8','Other specified medical care']);
+labs.push(['A/G Ratio',0,'Liver'],['Albumin/Creatinine Ratio',320,'Kidney'],['Microalbumin Random Sample (Alb-Creat Ratio)',320,'Kidney'],['HAV IgG',275,'Viral'],['HBc Antibodies Total',210,'Viral'],['Antithyroid Antibodies (titre)',520,'Hormones'],['25(OH) Vitamin D',1040,'Vitamins'],['CK Total',195,'Cardiac'],['Alpha Feto Protein (AFP)',340,'Tumor'],['B2-Microglobulin (Serum)',365,'Tumor'],['Zinc in Blood',300,'Vitamins'],['Serum Magnesium',130,'Electrolytes'],['H. pylori Ag in Stool (Qualitative)',210,'Urine/Stool'],['Antinuclear Ab Titre (ANA/Hep-2)',390,'Autoimmune'],['Anti DNA (Anti-ds-DNA) by IF (titer)',235,'Autoimmune'],['Cholesterol/HDL/LDL/Triglycerides/Apo A1/Apo B',650,'Lipid'],['Estimated Glomerular Filtration Rate (eGFR)',0,'Kidney'],['Fasting Plasma Glucose',85,'Diabetes & Metabolic'],['Glycated Haemoglobin (HbA1c)',210,'Diabetes & Metabolic'],['Prothrombin Time and Conc.',170,'Coagulation']);
+scans.push(['X-Ray Shoulder 2 Views',455,'X-Ray'],['X-Ray Foot 2 Views',455,'X-Ray'],['X-Ray Ankle Joint 2 Views',445,'X-Ray'],['X-Ray Pelvis 1 View',455,'X-Ray'],['X-Ray Cervical Spine 2 Views',520,'X-Ray'],['X-Ray Lumbo-sacral Spine 2 Views',520,'X-Ray'],['CT Neck',1300,'CT'],['CT Sella',1300,'CT'],['CT Temporal Bone',1300,'CT'],['CT Urinary Tract',1950,'CT'],['CT Liver Triphasic',1950,'CT'],['CTA Carotids + Vertebral',3250,'CTA'],['CTA Abdominal Aorta',2600,'CTA'],['US Breast Both Sides',975,'Ultrasound'],['US Salivary glands',780,'Ultrasound'],['US Urinary Tract',910,'Ultrasound'],['US Transvaginal',1040,'Ultrasound'],['US Scrotal Duplex',845,'Duplex'],['Duplex for A-V Fistula',1560,'Duplex'],['MRI Shoulder with contrast',4200,'MRI'],['MRI Knee with contrast',4200,'MRI'],['MRI Lumbar Spine with contrast',4000,'MRI'],['MRI Abdomen with contrast',5200,'MRI'],['MRI Pelvis with contrast',5200,'MRI'],['MRI Dynamic Pituitary',4200,'MRI']);
+otherServices.push(['Surgical Team Charges',7800,'Surgery'],['Open Cholecystectomy',50000,'Surgery'],['Minor Surgery Daycare Package',3450,'Surgery'],['Operation Room First 30 Minutes',600,'Surgery'],['Common Room Admission Day',1000,'Ward admission'],['Daycare Cubical',1600,'Ward admission'],['ICU Isolation Day',7500,'ICU admission'],['Portable Echo',870,'Other hospital intervention'],['Blood Transfusion',300,'Other hospital intervention'],['Central Venous Line Insertion',2500,'Other hospital intervention']);
+
+let items=[]; let lastEvaluation=null; let logs={all:[],approval:[],partial:[],reject:[],escalation:[]};
+
+function init(){
+ document.getElementById('requestedDate').value=iso(today); document.getElementById('dob').value='1980-01-10'; calcAge(); setCardPeriod(-4); generateClaimIdentifiers();
+ fillSelect('providerType',providerTypes); onProviderTypeChange(); setCeiling(); fillDiagnosis(); fillDemos(); addItem(); renderLogs(); renderRelatedPanels(); renderScoreSheets();
+}
+function fillSelect(id,arr){document.getElementById(id).innerHTML=arr.map(x=>`<option>${x}</option>`).join('')}
+function fillDiagnosis(){document.getElementById('diagnosisList').innerHTML=icds.map(x=>`<option value="${x[1]}">`).join('');document.getElementById('icdList').innerHTML=icds.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}
+function syncDiagnosisToICD(){
+ const d=val('diagnosis').trim().toLowerCase();
+ const match=icds.find(x=>x[1].toLowerCase()===d || x[1].toLowerCase().includes(d) || d.includes(x[1].toLowerCase()));
+ if(match && !val('icd10')) document.getElementById('icd10').value=match[0];
+ if(match && d.length>3) document.getElementById('icd10').value=match[0];
+}
+function syncICDToDiagnosis(){
+ const c=val('icd10').trim().toUpperCase();
+ const match=icds.find(x=>x[0].toUpperCase()===c);
+ if(match) document.getElementById('diagnosis').value=match[1];
+}
+function relatedByDiagnosis(){
+ const d=val('diagnosis').toLowerCase(), c=val('icd10').toUpperCase();
+ let meds=[], labs=[], scans=[], services=[];
+ if(d.includes('diabetes')||c.startsWith('E11')||c.startsWith('O24')){meds=['Glucophage 500mg Tablet','Janumet 50/1000mg Tablet','Galvus Met 50/1000mg Tablet','Lantus Solostar','Humalog KwikPen']; labs=['HbA1c','Glucose (fasting)','Microalbumin Urine','Lipid Profile / LDL','Creatinine','Urine Analysis']; scans=['US Abdomen']; services=['Medication dispensing','Lab request','Outpatient diabetes follow-up'];}
+ else if(d.includes('hypertension')||c.startsWith('I10')){meds=['Concor 5mg Tablet','Tritace 5mg Capsule','Norvasc 5mg Tablet','Lasix 40mg Tablet']; labs=['Creatinine','Sodium','Potassium','Lipid Profile / LDL','Urine Analysis']; scans=['Echocardiography','US Carotid & Vertebral Duplex']; services=['Medication dispensing','Lab request','Cardiology follow-up'];}
+ else if(d.includes('knee')||d.includes('osteoarthritis')||c.startsWith('M17')){meds=['Cataflam 50mg Tablet','Panadol Extra Tablet','Voltaren Gel']; labs=['CBC','ESR','CRP']; scans=['X-Ray Knee Joint 2 Views','X-Ray Knee Joint 3 Views','MRI Knee','US Knee Joint']; services=['Scan request','Physiotherapy','Orthopedic intervention'];}
+ else if(d.includes('rheumatoid')||c.startsWith('M06')){meds=['Cataflam 50mg Tablet','Nexium 40mg Tablet']; labs=['ESR','CRP','RF','Anti CCP','CBC','ALT (GPT)','AST (GOT)']; scans=['X-Ray Hand 2 Views','MRI Wrist','US Wrist / Carpal Tunnel']; services=['Lab request','Scan request','Rheumatology follow-up'];}
+ else if(d.includes('thyroid')||c.startsWith('E03')){meds=['Euthyrox 100mcg Tablet']; labs=['TSH','Free T3/T4','Antithyroid Antibodies (titre)']; scans=['US Thyroid gland','US Neck']; services=['Medication dispensing','Lab request','Scan request'];}
+ else if(d.includes('pneumonia')||c.startsWith('J18')){meds=['Augmentin 1g Tablet','Zithromax 500mg Tablet','Klacid 500mg Tablet']; labs=['CBC','CRP','ESR']; scans=['X-Ray Chest 1 View','X-Ray Chest 2 Views','CT Chest']; services=['Medication dispensing','Lab request','Scan request','Ward admission'];}
+ else if(d.includes('appendicitis')||c.startsWith('K35')){meds=['Augmentin 1g Tablet','Controloc 40mg Tablet']; labs=['CBC','CRP','Creatinine','PT','PTT']; scans=['US Abdomen','CT Abdomen & Pelvis']; services=['Emergency','Surgery','Ward admission'];}
+ else if(d.includes('anemia')||c.startsWith('D50')){meds=['Nexium 40mg Tablet']; labs=['CBC','Iron','TIBC','Ferritin','Reticulocyte Count','Occult Blood Stool']; scans=['US Abdomen']; services=['Lab request','Other hospital intervention'];}
+ else if(d.includes('cataract')||c.startsWith('H26')||d.includes('myopia')||c.startsWith('H52')){meds=['Tobrex Eye Drops','Refresh Tears Eye Drops']; labs=['CBC','Glucose (fasting)']; scans=['US Orbit','MRI Orbit']; services=['Optical','Other hospital intervention'];}
+ else {meds=meds.slice(0,5).map(m=>m[0]); labs=['CBC','ESR','CRP','Creatinine','ALT (GPT)']; scans=['X-Ray Chest 1 View','US Abdomen','CT Brain']; services=['Lab request','Scan request','Other hospital intervention'];}
+ return {meds,labs,scans,services};
+}
+function renderRelatedPanels(){
+ const box=document.getElementById('relatedPanelBox'); if(!box) return;
+ const r=relatedByDiagnosis();
+ const chips=(arr,type)=>arr.map(n=>`<button type="button" class="btn btn-sm btn-outline-primary me-1 mb-1" onclick="quickAddSuggested('${type}', '${String(n).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">${n}</button>`).join('');
+ box.innerHTML=`<strong>Diagnosis-linked suggestions:</strong><br><span class="muted">Related ICD-10: ${val('icd10')||'choose diagnosis'}</span><br><div class="mt-2"><b>Medication:</b> ${chips(r.meds,'Medication dispensing')}</div><div><b>Labs:</b> ${chips(r.labs,'Lab request')}</div><div><b>Scans/Imaging:</b> ${chips(r.scans,'Scan request')}</div><div><b>Services:</b> ${chips(r.services,'service')}</div>`;
+}
+function quickAddSuggested(type, name){
+ if(type==='service'){ const match=allServices.find(s=>name.toLowerCase().includes(s.toLowerCase())) || allServices.find(s=>s.toLowerCase().includes(name.toLowerCase())); if(match){document.getElementById('serviceType').value=match; onServiceTypeChange();} return; }
+ document.getElementById('serviceType').value=type; onServiceTypeChange();
+ let lib=getLibraryForService(); let f=lib.find(x=>x.name.toLowerCase()===name.toLowerCase()) || {name, price:0, cat:''};
+ items=[]; addItem({itemNo:1,name:f.name,qty:1,unitCost:f.price||0,form:f.form||f.cat||'',comment:'Added from diagnosis suggestion'});
+}
+function exclusionHit(){
+ const text=(val('diagnosis')+' '+val('indication')+' '+items.map(i=>i.name).join(' ')).toLowerCase();
+ const words=['sexual','erectile','libido','nutrition','covid','pandemic','cosmetic','plastic','lasik','skin sensitivity','sensitivity skin','multivitamin','wheelchair','blood sugar monitor','blood pressure monitor','catastrophic'];
+ return words.find(w=>text.includes(w)) || '';
+}
+
+function onProviderTypeChange(){let pt=val('providerType');fillSelect('providerName',providers[pt]);fillSelect('serviceType',allServices);onServiceTypeChange()}
+function onServiceTypeChange(){items=[];renderItems();addItem();}
+function val(id){return document.getElementById(id).value}
+function calcAge(){let dob=new Date(val('dob'));if(!isNaN(dob)){let a=today.getFullYear()-dob.getFullYear();let m=today.getMonth()-dob.getMonth();if(m<0||(m===0&&today.getDate()<dob.getDate()))a--;document.getElementById('age').value=a}}
+function setCeiling(){document.getElementById('ceiling').value=val('level');updateRemaining()}
+function updateRemaining(){document.getElementById('remaining').value=Math.max(0,Number(val('ceiling'))-Number(val('usedAmount')||0));}
+document.addEventListener('input',e=>{if(['usedAmount','level'].includes(e.target.id))updateRemaining(); if(e.target.classList.contains('qty')||e.target.classList.contains('unitcost')) updateItemTotals();});
+function getLibraryForService(){let s=val('serviceType'); if(s==='Medication dispensing') return meds.map(m=>({name:m[0],form:m[1],strength:m[2],price:m[3]})); if(s==='Lab request') return labs.map(l=>({name:l[0],price:l[1],cat:l[2]})); if(s==='Scan request') return scans.map(s=>({name:s[0],price:s[1],cat:s[2]})); return otherServices.filter(o=>o[2]===s).map(o=>({name:o[0],price:o[1],cat:o[2]}));}
+function addItem(pref){let n=items.length+1;let lib=getLibraryForService();let item=pref||{itemNo:n,name:'',qty:1,unitCost:0,form:'',strength:'',comment:''};items.push(item);renderItems();}
+function clearItems(){items=[];renderItems();updateItemTotals();}
+function renderItems(){let s=val('serviceType'), lib=getLibraryForService(); let opts=lib.map(x=>`<option value="${x.name}">${x.price||0} EGP</option>`).join(''); let html=items.map((it,i)=>`
+ <div class="item-row" data-i="${i}"><div class="row g-2 align-items-end">
+  <div class="col-md-1"><label class="form-label">Item #</label><input class="form-control itemno" value="${it.itemNo||i+1}" onchange="syncItems()"></div>
+  <div class="col-md-3"><label class="form-label">${s} item</label><input class="form-control itemname" list="itemList${i}" value="${it.name||''}" onchange="itemNameChanged(${i})" placeholder="Type or choose item"><datalist id="itemList${i}">${opts}</datalist></div>
+  <div class="col-md-1"><label class="form-label">Qty</label><input type="number" class="form-control qty" min="1" value="${it.qty||1}" onchange="syncItems();updateItemTotals()"></div>
+  <div class="col-md-2"><label class="form-label">Suggested unit cost</label><input type="number" class="form-control unitcost" value="${it.unitCost||0}" onchange="syncItems();updateItemTotals()"></div>
+  <div class="col-md-2"><label class="form-label">Form/Type</label><input class="form-control itemform" value="${it.form||it.cat||''}" onchange="syncItems()"></div>
+  <div class="col-md-2"><label class="form-label">Item special comment</label><input class="form-control itemcomment" value="${it.comment||''}" placeholder="Optional item note" onchange="syncItems()"></div>
+  <div class="col-md-1"><label class="form-label">Total</label><input class="form-control itemtotal" value="${Number(it.qty||1)*Number(it.unitCost||0)}" readonly></div>
+  <div class="col-md-12 text-end"><button class="btn btn-sm btn-outline-danger" onclick="removeItem(${i})"><i class="bi bi-x-lg"></i> Remove item</button></div>
+ </div></div>`).join('');document.getElementById('itemsContainer').innerHTML=html;updateItemTotals();}
+function syncItems(){document.querySelectorAll('.item-row').forEach((r,i)=>{items[i]={itemNo:r.querySelector('.itemno').value,name:r.querySelector('.itemname').value,qty:Number(r.querySelector('.qty').value||1),unitCost:Number(r.querySelector('.unitcost').value||0),form:r.querySelector('.itemform').value,comment:r.querySelector('.itemcomment')?.value||''};});}
+function itemNameChanged(i){syncItems();let lib=getLibraryForService();let f=lib.find(x=>x.name.toLowerCase()===items[i].name.toLowerCase());if(f){items[i].unitCost=f.price||0;items[i].form=f.form||f.cat||'';items[i].strength=f.strength||'';}renderItems();}
+function removeItem(i){items.splice(i,1);renderItems();}
+function updateItemTotals(){syncItems();let sum=0;document.querySelectorAll('.item-row').forEach((r,i)=>{let total=Number(items[i].qty||1)*Number(items[i].unitCost||0);r.querySelector('.itemtotal').value=total;sum+=total;});document.getElementById('totalRequested').value=sum;}
+const operationalWeights={
+ 'Policy Risk':[['Expired/not active card',15],['Card validity not exactly one contract year',8],['Missing ICD-10 code',4],['Excluded diagnosis/service keyword',12],['Cost exceeds annual/remaining ceiling',15],['Physiotherapy exceeds 12 sessions/request',8],['Dental exceeds 4,000 EGP limit',8],['Optical exceeds 2,000 EGP limit',8],['Surgery exceeds 50,000 EGP limit',8]],
+ 'Medical Necessity Risk':[['No clear medical indication',6],['No supporting documents',5],['Diagnosis-service mismatch / weak justification',6],['Non-evidence-based request',6],['Recurrent/special lab too early',5]],
+ 'Provider / Utilization Risk':[['Provider type mismatch',8],['Out-of-network provider',5],['Suspicious provider utilization pattern',5],['Multiple providers for same diagnosis',4]]
+};
+const abuseWeights=[['Previous abuse history',8],['Previous rejected claim(s)',4],['Previous claims count >10/year',3],['Repeated similar request',4],['Duplicate item in same claim',4],['High-cost request without evidence',5],['Excessive lab/service utilization',5],['Early medication refill / excessive repeat',5]];
+function renderScoreSheets(){
+ const op=document.getElementById('operationalScoreSheet'); const ab=document.getElementById('abuseScoreSheet'); if(!op||!ab)return;
+ op.innerHTML=Object.entries(operationalWeights).map(([group,rows])=>`<div class="mb-3"><strong>${group}</strong><table class="table table-sm table-bordered mt-1"><thead><tr><th>Risk item</th><th class="text-end">Weight</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="text-end fw-bold">${r[1]}</td></tr>`).join('')}</tbody></table></div>`).join('');
+ ab.innerHTML=`<table class="table table-sm table-bordered"><thead><tr><th>Abuse criterion</th><th class="text-end">Weight</th></tr></thead><tbody>${abuseWeights.map(r=>`<tr><td>${r[0]}</td><td class="text-end fw-bold">${r[1]}</td></tr>`).join('')}</tbody></table><div class="source-note mt-2"><strong>Scoring rule:</strong> Abuse score is calculated separately, then added to Operational Risk Score for the final combined score.</div>`;
+}
+function suggestItems(){
+ let d=val('diagnosis').toLowerCase(), code=val('icd10').toUpperCase(), s=val('serviceType'); let sug=[];
+ if(s==='Lab request'){
+  if(d.includes('diabetes')||code.startsWith('E11'))sug=['HbA1c','Microalbumin Urine','Lipid Profile / LDL','Creatinine','Glucose (fasting)'];
+  else if(d.includes('liver')||d.includes('hepatitis')||code.startsWith('B18'))sug=['ALT (GPT)','AST (GOT)','Albumin','PT','HCV Ab','Bilirubin Total'];
+  else if(d.includes('rheumatoid')||code.startsWith('M06'))sug=['ESR','CRP','RF','Anti CCP'];
+  else if(d.includes('thyroid')||code.startsWith('E03'))sug=['TSH','Free T3/T4'];
+  else if(d.includes('anemia')||code.startsWith('D50'))sug=['CBC','Iron','TIBC','Ferritin'];
+  else sug=['CBC','ESR','CRP','Creatinine'];
+ } else if(s==='Scan request'){
+  if(d.includes('knee')||code.startsWith('M17'))sug=['X-Ray Knee Joint 2 Views','MRI Knee','US Knee Joint'];
+  else if(d.includes('chest')||d.includes('pneumonia')||code.startsWith('J18'))sug=['X-Ray Chest 1 View','CT Chest'];
+  else if(d.includes('abdominal')||d.includes('appendicitis')||code.startsWith('K35'))sug=['US Abdomen','CT Abdomen & Pelvis'];
+  else if(d.includes('back')||code.startsWith('M51'))sug=['MRI Lumbar Spine','MRI Whole Spine'];
+  else sug=['X-Ray Chest 1 View','US Abdomen','CT Brain'];
+ } else if(s==='Medication dispensing'){
+  if(d.includes('diabetes')||code.startsWith('E11'))sug=['Glucophage 500mg Tablet','Janumet 50/1000mg Tablet','Lantus Solostar'];
+  else if(d.includes('hypertension')||code.startsWith('I10'))sug=['Concor 5mg Tablet','Tritace 5mg Capsule','Norvasc 5mg Tablet'];
+  else if(d.includes('asthma')||code.startsWith('J45'))sug=['Ventolin Inhaler','Seretide Diskus'];
+  else if(d.includes('thyroid')||code.startsWith('E03'))sug=['Euthyrox 100mcg Tablet'];
+  else sug=['Cataflam 50mg Tablet','Panadol Extra Tablet','Nexium 40mg Tablet'];
+ } else if(s==='Dental') sug=['Dental Filling','Dental Extraction','Root Canal Treatment'];
+ else if(s==='Physiotherapy') sug=['Physiotherapy Session','Physiotherapy Session Package'];
+ else if(s==='Optical') sug=['Eyeglasses Frame + Lenses','Optical Lenses'];
+ else if(s==='Surgery') sug=['Open Appendicectomy'];
+ else if(s==='Ward admission') sug=['Ward Admission - Private Room'];
+ else if(s==='ICU admission') sug=['ICU Admission Day'];
+ let lib=getLibraryForService();let html=sug.map(n=>{let f=lib.find(x=>x.name===n)||{name:n,price:0};return `<button class="btn btn-sm btn-outline-primary me-2 mb-2" onclick="addItem({itemNo:items.length+1,name:'${f.name}',qty:1,unitCost:${f.price||0},form:'${f.form||f.cat||''}',comment:'Suggested by diagnosis'})">${f.name} (${fmt(f.price||0)} EGP)</button>`}).join('');document.getElementById('suggestBox').innerHTML=`<div class="source-note"><strong>Suggested items for ${val('diagnosis')||'selected diagnosis'}:</strong><br>${html||'No suggestion available.'}</div>`;
+}
+function allowedProviderCategory(){let pt=val('providerType'), s=val('serviceType'); return serviceByProvider[pt].includes(s);}
+function classify(score){return score<=7?['Low Risk','risk-low','Green']:score<=14?['Moderate Risk','risk-mod','Yellow']:score<=24?['High Risk','risk-high','Red']:['Critical / Extreme Risk','risk-critical','Dark Red'];}
+function recommendationByRisk(combined){return combined>=25?'Reject / Critical Review':combined>=15?'Reject or Senior Review':combined>=8?'Escalate / Partial Approval':'Approve';}
+function setReviewerDecisionOptions(aiRec){
+ const sel=document.getElementById('finalDecision');
+ if(!sel)return;
+ let mapped = aiRec.includes('Approve') && !aiRec.includes('Partial') ? 'Final Approval'
+   : aiRec.includes('Partial') ? 'Partial Approval'
+   : aiRec.includes('Reject') ? 'Final Rejection'
+   : 'Escalate to Senior Reviewer';
+ const options=[mapped,'Final Approval','Partial Approval','Final Rejection','Escalate to Senior Reviewer']
+   .filter((v,i,a)=>a.indexOf(v)===i);
+ sel.innerHTML = options.map((v,i)=>`<option value="${v}">${i===0?'Same as AI decision: ':''}${v}</option>`).join('');
+ sel.value = mapped;
+}
+
+
+function renderPartialItemReviewPanel(){
+ const panel=document.getElementById('partialItemReviewPanel');
+ if(!panel || !lastEvaluation){ if(panel) panel.innerHTML=''; return; }
+ const rows=lastEvaluation.decisions.map((d,i)=>`
+  <tr data-i="${i}" class="review-item-row">
+   <td>${d.itemNo||i+1}</td>
+   <td><strong>${d.name}</strong><div class="small text-muted">Requested: ${fmt(d.requested)} EGP</div></td>
+   <td>
+    <select class="form-select form-select-sm reviewItemDecision" onchange="updateReviewerItemTotals()">
+      <option ${d.decision.includes('Total Approval')?'selected':''}>Approve item</option>
+      <option ${d.decision.includes('Partial')?'selected':''}>Partial approve item</option>
+      <option ${d.decision.includes('Reject')?'selected':''}>Reject item</option>
+      <option ${d.decision.includes('Escalate')?'selected':''}>Escalate item</option>
+    </select>
+   </td>
+   <td><input type="number" class="form-control form-control-sm reviewItemApproved" value="${Math.round(d.approved||0)}" min="0" max="${Math.round(d.requested||0)}" onchange="updateReviewerItemTotals()"></td>
+   <td><input class="form-control form-control-sm reviewItemComment" value="${(d.cause||'').replaceAll('&','&amp;').replaceAll('"','&quot;')}" placeholder="Reviewer item comment"></td>
+  </tr>`).join('');
+ panel.innerHTML=`<div class="card border-0 bg-light p-3"><h6 class="fw-bold text-primary"><i class="bi bi-list-check me-1"></i>Partial Approval Item Review</h6><div class="muted mb-2">For partial approval, select which item is approved, partially approved, rejected, or escalated, with a comment for each item.</div><div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead><tr><th>#</th><th>Item</th><th>Reviewer item decision</th><th>Approved amount</th><th>Item comment</th></tr></thead><tbody>${rows}</tbody></table></div><div id="reviewerItemTotals" class="source-note mt-2"></div></div>`;
+ updateReviewerItemTotals();
+}
+function collectReviewerItemDecisions(){
+ if(!lastEvaluation) return [];
+ const rows=[...document.querySelectorAll('.review-item-row')];
+ if(!rows.length) return lastEvaluation.decisions;
+ return rows.map((r,i)=>{
+   const base=lastEvaluation.decisions[i];
+   const rd=r.querySelector('.reviewItemDecision').value;
+   let approved=Number(r.querySelector('.reviewItemApproved').value||0);
+   if(rd==='Approve item') approved=base.requested;
+   if(rd==='Reject item') approved=0;
+   if(rd==='Escalate item') approved=0;
+   approved=Math.max(0,Math.min(approved,base.requested));
+   const copay=(['Medication dispensing','Dental','Optical'].includes(val('serviceType')))?approved*.2:0;
+   return {...base, decision:rd, approved, copay, net:approved-copay, cause:r.querySelector('.reviewItemComment').value||base.cause};
+ });
+}
+function updateReviewerItemTotals(){
+ const el=document.getElementById('reviewerItemTotals'); if(!el || !lastEvaluation) return;
+ const list=collectReviewerItemDecisions();
+ const approved=list.reduce((a,b)=>a+Number(b.approved||0),0);
+ const copay=list.reduce((a,b)=>a+Number(b.copay||0),0);
+ const net=list.reduce((a,b)=>a+Number(b.net||0),0);
+ document.getElementById('reviewPartialCost').value=Math.round(approved);
+ el.innerHTML=`Reviewer item totals: Approved ${fmt(approved)} EGP | Copayment ${fmt(copay)} EGP | Net insurer ${fmt(net)} EGP`;
+}
+
+function evaluateClaim(){enforceCardOneYearFromStart();syncItems();updateRemaining();let pol=0,med=0,ab=0,prov=0,factors=[],decisions=[];let total=items.reduce((a,b)=>a+b.qty*b.unitCost,0);let rem=Number(val('remaining'));let cardEnd=new Date(val('cardExpiry'));
+ if(!cardDurationIsOneYear()){pol+=8;factors.push('8 Policy: card validity must be exactly one contract year')}
+ if(!cardIsValidToday()){pol+=15;factors.push('15 Policy: card is not valid today or expired/not active')}
+ if(!val('icd10')){pol+=4;factors.push('4 Policy: missing ICD-10')}
+ let ex=exclusionHit(); if(ex){pol+=12;factors.push(`12 Policy: excluded/not covered keyword (${ex})`)}
+ if(total>rem){pol+=15;factors.push('15 Policy: cost exceeds annual/remaining ceiling')}
+ if(!allowedProviderCategory()){prov+=8;factors.push('8 Provider: provider type mismatch')}
+ if(val('networkStatus')==='Out of Network'){prov+=5;factors.push('5 Provider: out of network')}
+ if(!val('indication').trim()){med+=6;factors.push('6 Medical necessity: no clear indication')}
+ if(val('docs')==='No'){med+=5;factors.push('5 Medical necessity: no supporting documents')}
+ if(val('prevSimilar')==='Yes'){ab+=4;factors.push('4 Abuse: repeated similar request')}
+ if(val('prevRejected')==='Yes'){ab+=4;factors.push('4 Abuse: previous rejected claim')}
+ if(val('abuseHistory')==='Yes'){ab+=8;factors.push('8 Abuse: previous abuse history')}
+ if(Number(val('prevClaims'))>10){ab+=3;factors.push('3 Abuse: high previous claims count >10/year')}
+ let names=items.map(x=>x.name.toLowerCase()); let dup=names.length!==new Set(names).size; if(dup){ab+=4;factors.push('4 Abuse: duplicate item in same claim')}
+ if(val('serviceType')==='Lab request'){let high=items.some(x=>/vitamin d|ca 19|ca 15|ca 125|cea|psa|afp|covid/i.test(x.name)); if(high&&val('prevSimilar')==='Yes'){med+=5;ab+=5;factors.push('5 Medical necessity: recurrent/special lab too early');factors.push('5 Abuse: excessive lab utilization')}}
+ if(val('serviceType')==='Physiotherapy'){let qty=items.reduce((a,b)=>a+Number(b.qty||0),0); if(qty>12){pol+=8;factors.push('8 Policy: physiotherapy exceeds 12 sessions/request')}}
+ if(val('serviceType')==='Dental'&&total>4000){pol+=8;factors.push('8 Policy: dental exceeds 4,000 EGP limit')}
+ if(val('serviceType')==='Optical'&&total>2000){pol+=8;factors.push('8 Policy: eyeglasses exceeds 2,000 EGP limit')}
+ if(val('serviceType')==='Surgery'&&total>50000){pol+=8;factors.push('8 Policy: surgery exceeds 50,000 EGP limit requiring senior approval')}
+ let operational=pol+med+prov;let abuseScore=ab;let score=operational+abuseScore;let [risk,cls,color]=classify(score);
+ items.forEach((it,i)=>{let req=it.qty*it.unitCost, approved=req, decision='Total Approval', cause='Covered, medically justified, within available limit'; if(score>=25||ex||!cardIsValidToday()||!cardDurationIsOneYear()){decision='Reject / Critical Review';approved=0;cause='Critical score or policy/card validity violation requires rejection or senior validation'} else if(score>=15){decision='Reject / Senior Review';approved=0;cause='High combined risk requires senior medical review'} else if(score>=8){decision='Partial Approval / Review';approved=Math.min(req,Math.round(req*0.7));cause='Moderate risk: partial approval pending reviewer validation'}; if(val('serviceType')==='Optical'&&req>2000){decision='Partial Approval';approved=2000;cause='Optical limit 2,000 EGP'}; if(val('serviceType')==='Dental'&&req>4000){decision='Partial Approval';approved=4000;cause='Dental limit 4,000 EGP'}; let copay=(['Medication dispensing','Dental','Optical'].includes(val('serviceType')))?approved*.2:0; decisions.push({...it,requested:req,decision,approved,copay,net:approved-copay,cause});});
+ let rec=recommendationByRisk(score); lastEvaluation={claim:collectClaim(),pol,med,ab:abuseScore,prov,operational,score,risk,cls,color,rec,factors,decisions,total,confidence:calculateAIConfidence(score,factors),urgency:calculateUrgencyQueue(),guideline:guidelineReferenceForClaim(),duplicateMedicationWarning:detectDuplicateMedication()}; renderDecision();
+ const tabBtn=document.querySelector('[data-bs-target="#tabDecision"]'); if(tabBtn && window.bootstrap){new bootstrap.Tab(tabBtn).show();} document.getElementById('tabDecision').scrollIntoView({behavior:'smooth',block:'start'});}
+function collectClaim(){return {claimNo:val('claimNo'),authNo:val('authNo'),providerType:val('providerType'),providerName:val('providerName'),serviceType:val('serviceType'),patientName:val('patientName'),memberId:val('memberId'),accountName:val('accountName'),diagnosis:val('diagnosis'),icd10:val('icd10'),caseType:val('caseType'),specialComment:val('specialComment'), cardStart:val('cardIssue'), cardEnd:val('cardExpiry')}}
+function renderDecision(){let e=lastEvaluation;if(!e)return;setReviewerDecisionOptions(e.rec);let out=document.getElementById('decisionOutput');out.className='risk-badge '+e.cls;out.innerHTML=`<h3 class="fw-bold mb-2">${e.rec}</h3><div class="fs-5">${e.risk} · Final Combined Risk Score: <strong>${e.score}</strong></div><div class="mt-2"><span class="confidence-chip"><i class="bi bi-stars"></i> AI Confidence: ${e.confidence}%</span> <span class="confidence-chip"><i class="bi bi-hourglass-split"></i> Queue Priority: ${e.urgency}</span></div><hr><div><strong>Operational risk:</strong> Policy ${e.pol} + Medical ${e.med} + Provider ${e.prov} = <strong>${e.operational}</strong> pts.</div><div><strong>Abuse risk:</strong> Sum of separate abuse indicators = <strong>${e.ab}</strong> pts.</div><div><strong>Final formula:</strong> Operational Risk ${e.operational} + Abuse Risk ${e.ab} = <strong>${e.score}</strong> pts.</div><div><strong>Classification:</strong> 0–7 Green Low, 8–14 Yellow Moderate, 15–24 Red High, 25+ Dark Red Critical/Extreme.</div><div class="mt-2"><strong>Account:</strong> ${e.claim.accountName||'Not entered'} <span class="muted">(demo accounts are educational samples only)</span></div><div class="mt-2"><strong>Card validity:</strong> ${e.claim.cardStart} to ${e.claim.cardEnd} (must last exactly one year).</div><div class="mt-2"><strong>Clinical guideline reference:</strong> ${e.guideline}</div><div class="mt-2"><strong>Duplicate medication check:</strong> ${e.duplicateMedicationWarning}</div><div class="mt-2"><strong>Required action:</strong> ${e.score>=25?'Critical/senior reviewer validates rejection cause and policy compliance.':e.score>=15?'Senior reviewer validates rejection/limit cause.':e.score>=8?'Medical reviewer validates partial approval or escalation.':'Reviewer may approve if documents are complete.'}</div>`;
+ document.getElementById('perItemOutput').innerHTML=`<h5 class="section-title">Per-item claim output</h5><div class="table-responsive"><table class="table table-bordered"><thead><tr><th>#</th><th>Item</th><th>Requested</th><th>Decision</th><th>Approved/Partial</th><th>Copay</th><th>Net Insurer</th><th>Cause</th><th>Item Comment</th></tr></thead><tbody>${e.decisions.map((d,i)=>`<tr><td>${d.itemNo||i+1}</td><td>${d.name}</td><td>${fmt(d.requested)}</td><td>${d.decision}</td><td>${fmt(d.approved)}</td><td>${fmt(d.copay)}</td><td>${fmt(d.net)}</td><td>${d.cause}</td><td>${d.comment||''}</td></tr>`).join('')}</tbody></table></div>`;
+ document.getElementById('scoreOutput').innerHTML=`<h5 class="section-title">Explainable risk factors and score sum</h5><ul>${e.factors.map(f=>`<li>${f}</li>`).join('')||'<li>No significant risk factors.</li>'}</ul><div class="source-note"><strong>Correct formula:</strong> Operational Risk Score = Policy ${e.pol} + Medical ${e.med} + Provider ${e.prov} = ${e.operational}. Abuse Risk Score = ${e.ab}. Final Combined Risk Score = ${e.operational} + ${e.ab} = ${e.score}.</div>`;}
+function removeDuplicateClaimFromLogs(claimNo, authNo){
+  Object.keys(logs).forEach(k=>{
+    logs[k] = logs[k].filter(e => e.claimNo !== claimNo && e.authNo !== authNo);
+  });
+}
+function dedupeLogArray(arr){
+  const seen = new Set();
+  return arr.filter(e=>{
+    const key = (e.claimNo||'') + '|' + (e.authNo||'');
+    if(seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+function dedupeAllLogs(){
+  Object.keys(logs).forEach(k=>{ logs[k] = dedupeLogArray(logs[k]); });
+}
+function saveFinalDecision(){
+  if(!lastEvaluation){alert('Evaluate claim first.');return;}
+  let d=val('finalDecision');
+  let reviewerDecisions=d.includes('Partial')?collectReviewerItemDecisions():lastEvaluation.decisions;
+  let entry={time:new Date().toLocaleString(),...lastEvaluation.claim,ai:lastEvaluation.rec,score:lastEvaluation.score,risk:lastEvaluation.risk,requested:lastEvaluation.total,approved:reviewerDecisions.reduce((a,b)=>a+b.approved,0),copay:reviewerDecisions.reduce((a,b)=>a+b.copay,0),net:reviewerDecisions.reduce((a,b)=>a+b.net,0),reviewerItems:reviewerDecisions.map(x=>`${x.itemNo||''} ${x.name}: ${x.decision} (${fmt(x.approved)} EGP) - ${x.cause||''}`).join(' | '),reviewer:val('reviewerName'),role:val('reviewerRole'),finalDecision:d,cause:val('reviewCause'),comments:val('reviewComments'),special:val('specialComment'),confidence:lastEvaluation.confidence,urgency:lastEvaluation.urgency,guideline:lastEvaluation.guideline,turnaroundMinutes:Math.max(1, Math.round((Date.now()-(window.currentClaimStartedAt||Date.now()))/60000))};
+  // Prevent duplicate claim records across all application layers. Saving the same claim again updates/replaces its previous log record instead of adding a duplicate.
+  removeDuplicateClaimFromLogs(entry.claimNo, entry.authNo);
+  logs.all.unshift(entry);
+  if(d.includes('Approval')&&!d.includes('Partial'))logs.approval.unshift(entry);
+  else if(d.includes('Partial'))logs.partial.unshift(entry);
+  else if(d.includes('Rejection'))logs.reject.unshift(entry);
+  else logs.escalation.unshift(entry);
+  dedupeAllLogs();
+  renderLogs(); updateMetrics();
+  document.getElementById('reviewSaved').innerHTML='<div class="alert alert-success">Final reviewer decision saved. Existing record for the same claim was updated to avoid duplication.</div>';
+}
+function renderLogs(){dedupeAllLogs();function tbl(arr){return `<div class="table-responsive"><table class="table table-sm table-bordered"><thead><tr><th>Time</th><th>Claim</th><th>Provider</th><th>Account</th><th>Patient</th><th>Service</th><th>AI</th><th>Score</th><th>Final</th><th>Approved</th><th>Copay</th><th>Net</th><th>Cause/Comments</th></tr></thead><tbody>${arr.map(e=>`<tr><td>${e.time}</td><td>${e.claimNo}</td><td>${e.providerName}</td><td>${e.accountName||''}</td><td>${e.patientName}</td><td>${e.serviceType}</td><td>${e.ai}</td><td>${e.score}</td><td>${e.finalDecision}</td><td>${fmt(e.approved)}</td><td>${fmt(e.copay)}</td><td>${fmt(e.net)}</td><td>${e.cause||''} ${e.comments||''} ${e.reviewerItems||''}</td></tr>`).join('')||'<tr><td colspan="12" class="text-center muted">No records yet.</td></tr>'}</tbody></table></div>`}
+ document.getElementById('logAllTable').innerHTML=tbl(logs.all);document.getElementById('logApprovalTable').innerHTML=tbl(logs.approval);document.getElementById('logPartialTable').innerHTML=tbl(logs.partial);document.getElementById('logRejectTable').innerHTML=tbl(logs.reject);document.getElementById('logEscalationTable').innerHTML=tbl(logs.escalation);}
+function updateMetrics(){dedupeAllLogs();document.getElementById('mTotal').textContent=logs.all.length;document.getElementById('mApproved').textContent=logs.approval.length;document.getElementById('mPartial').textContent=logs.partial.length;document.getElementById('mRejected').textContent=logs.reject.length;document.getElementById('mEscalated').textContent=logs.escalation.length;document.getElementById('mHigh').textContent=logs.all.filter(x=>x.score>=15).length;renderAdvancedAnalytics();}
+function exportPDF(type){
+ if(!lastEvaluation){alert('Evaluate claim first.');return;}
+ const {jsPDF}=window.jspdf;
+ let doc=new jsPDF('p','mm','a4');
+ const c=lastEvaluation.claim;
+ const theme = type==='Approval' ? {rgb:[27,128,79], label:'APPROVAL LOG'} : (type==='Partial' || val('finalDecision').includes('Partial')) ? {rgb:[13,110,253], label:'PARTIAL APPROVAL LOG'} : {rgb:[190,45,45], label:'REJECTION LOG'};
+ function rectFill(x,y,w,h,rgb){doc.setFillColor(rgb[0],rgb[1],rgb[2]);doc.rect(x,y,w,h,'F');}
+ function text(t,x,y,size=9,style='normal',rgb=[20,20,20],max=180){doc.setFontSize(size);doc.setFont('helvetica',style);doc.setTextColor(rgb[0],rgb[1],rgb[2]);doc.text(String(t||''),x,y,{maxWidth:max});}
+ function line(y){doc.setDrawColor(220,220,220);doc.line(14,y,196,y)}
+ rectFill(0,0,210,24,theme.rgb);
+ text('AI-Powered Smart Prior Authorization & Abuse Detection System',14,10,12,'bold',[255,255,255]);
+ text(theme.label,14,18,10,'bold',[255,255,255]);
+ let y=32;
+ text('Claim Summary',14,y,12,'bold',theme.rgb); y+=6; line(y); y+=6;
+ const summary=[
+  ['Claim No.',c.claimNo],['Authorization No.',c.authNo],['Provider',`${c.providerName} (${c.providerType})`],['Patient',`${c.patientName} | Member: ${c.memberId}`],['Account',c.accountName||'Demo sample account'],
+  ['Diagnosis / ICD-10',`${c.diagnosis} / ${c.icd10}`],['Service / Case',`${c.serviceType} / ${c.caseType}`],['Card Validity',`${c.cardStart} to ${c.cardEnd}`],
+  ['AI Recommendation',`${lastEvaluation.rec} | Score ${lastEvaluation.score} (${lastEvaluation.risk})`],
+  ['Reviewer Decision',val('finalDecision')],['Reviewer',`${val('reviewerName')} (${val('reviewerRole')})`]
+ ];
+ summary.forEach(([k,v],i)=>{let x=i%2?108:14;if(i%2===0&&i>0)y+=8;text(k,x,y,7,'bold',[90,90,90],45);text(v,x+31,y,8,'normal',[25,25,25],60);});
+ y+=12; text('Requested Items',14,y,12,'bold',theme.rgb); y+=5;
+ const cols=[14,24,78,99,120,143,163,184];
+ const heads=['#','Item','Req.','Decision','Approved','Copay','Net','Cause'];
+ rectFill(14,y,182,8,theme.rgb);heads.forEach((h,i)=>text(h,cols[i]+1,y+5.2,7,'bold',[255,255,255], i===1?50:20)); y+=8;
+ doc.setDrawColor(200,200,200);doc.setLineWidth(.1);
+ const pdfDecisions = val('finalDecision').includes('Partial') ? collectReviewerItemDecisions() : lastEvaluation.decisions;
+ pdfDecisions.forEach((d,i)=>{
+   if(y>265){doc.addPage();y=18;rectFill(14,y,182,8,theme.rgb);heads.forEach((h,j)=>text(h,cols[j]+1,y+5.2,7,'bold',[255,255,255], j===1?50:20));y+=8;}
+   const rowH=12; doc.rect(14,y,182,rowH); [24,78,99,120,143,163,184].forEach(x=>doc.line(x,y,x,y+rowH));
+   text(d.itemNo||i+1,15,y+5,7,'normal',[30,30,30],8); text(d.name,25,y+5,7,'normal',[30,30,30],50); text(fmt(d.requested),79,y+5,7,'normal',[30,30,30],18);
+   text(d.decision,100,y+5,6.5,'normal',[30,30,30],19); text(fmt(d.approved),121,y+5,7,'normal',[30,30,30],20); text(fmt(d.copay),144,y+5,7,'normal',[30,30,30],18); text(fmt(d.net),164,y+5,7,'normal',[30,30,30],18); text((d.cause||'') + (d.comment ? ' | Note: '+d.comment : ''),185,y+5,6,'normal',[30,30,30],10);
+   y+=rowH;
+ });
+ y+=8; if(y>250){doc.addPage();y=18;}
+ text('Reviewer Comments / Cause',14,y,11,'bold',theme.rgb); y+=6;
+ doc.setDrawColor(theme.rgb[0],theme.rgb[1],theme.rgb[2]); doc.roundedRect(14,y,182,24,2,2);
+ text(`${val('reviewCause')} ${val('reviewComments')} | Special comment: ${val('specialComment')}`,17,y+6,8,'normal',[30,30,30],174); y+=32;
+ text('Disclaimer: AI recommendation is advisory only. Final decision must be validated by an authorized medical approval officer according to company policy, GAHAR principles, FRA governance, and IFU policy.',14,y,7,'italic',[80,80,80],180);
+ doc.save(`${theme.label.replaceAll(' ','_')}_${c.claimNo}.pdf`);
+}
+function showLibrary(type){let arr=type==='labs'?labs.map(x=>[x[0],x[1],x[2]]):type==='scans'?scans.map(x=>[x[0],x[1],x[2]]):type==='icds'?icds.map(x=>[x[0],x[1],'Diagnosis coding']):type==='services'?otherServices.map(x=>[x[0],x[1],x[2]]):meds.map(x=>[x[0],x[3],x[1]+' | '+x[2]]);document.getElementById('libraryOutput').innerHTML=`<div class="table-responsive"><table class="table table-sm table-striped"><thead><tr><th>Name / Code</th><th>Price / Diagnosis</th><th>Category/Form</th></tr></thead><tbody>${arr.map(x=>`<tr><td>${x[0]}</td><td>${type==='icds'?x[1]:fmt(x[1])}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div>`}
+function fillDemos(){let demos=[];let cats=[['Pharmacy','Medication dispensing','Glucophage 500mg Tablet','Type 2 diabetes mellitus','E11.9'],['Lab Center','Lab request','HbA1c','Type 2 diabetes mellitus','E11.9'],['Scan/Radiology Center','Scan request','MRI Knee','Osteoarthritis of knee','M17.9'],['Physiotherapy Center','Physiotherapy','Physiotherapy Session','Osteoarthritis of knee','M17.9'],['Dental Center','Dental','Dental Filling','Dental caries','K02.9'],['Optical Center','Optical','Eyeglasses Frame + Lenses','Myopia','H52.1'],['Hospital','Surgery','Open Appendicectomy','Appendicitis','K35.8'],['Hospital','ICU admission','ICU Admission Day','Acute myocardial infarction','I21.9'],['Hospital','Ward admission','Ward Admission - Private Room','Pneumonia','J18.9']];const expiredSet=new Set([2,24,47]);for(let i=1;i<=55;i++){let c=cats[i%cats.length];let risk=i%4;let expired=expiredSet.has(i);let validOffset=-(i%12);let monthOffset=expired?-18:validOffset;let riskLabel=expired?'Expired card':risk===0?'Low':risk===1?'Moderate':risk===2?'High':'Critical';demos.push({label:`Demo ${i}: ${c[1]} - ${riskLabel} risk`,pt:c[0],service:c[1],item:c[2],diag:c[3],icd:c[4],risk:risk,expired:expired,monthOffset:monthOffset});}document.getElementById('demoSelect').innerHTML=demos.map((d,i)=>`<option value="${i}">${d.label}</option>`).join('');window.demoData=demos;}
+function loadDemo(){
+ let d=window.demoData[Number(val('demoSelect'))];
+ generateClaimIdentifiers(); window.currentClaimStartedAt=Date.now();
+ document.getElementById('providerType').value=d.pt;onProviderTypeChange();document.getElementById('serviceType').value=d.service;items=[];
+ const idx=Number(val('demoSelect'));
+ document.getElementById('patientName').value=['Mona Ali','Omar Samir','Sara Ahmed','Youssef Adel','Nour Hassan','Laila Mostafa','Karim Nabil','Hana Fathy','Ahmed Tarek','Dina Wael','Mostafa Adel','Mariam Sameh'][idx%12];
+ document.getElementById('memberId').value='M-'+(10000+idx).toString().padStart(5,'0');
+ document.getElementById('accountName').value=demoAccounts[idx % demoAccounts.length];
+ document.getElementById('diagnosis').value=d.diag;document.getElementById('icd10').value=d.icd;
+ document.getElementById('dob').value=iso(new Date(1970+(idx%35), idx%12, 10));calcAge();
+ setCardPeriod(d.expired?-18:d.monthOffset);
+ document.getElementById('docs').value=d.risk>=2?'No':'Yes';
+ document.getElementById('prevClaims').value=d.risk===3?18:d.risk===2?13:d.risk===1?8:2;
+ document.getElementById('prevSimilar').value=d.risk===0?'No':'Yes';
+ document.getElementById('prevRejected').value=d.risk>=2?'Yes':'No';
+ document.getElementById('abuseHistory').value=d.risk===3?'Yes':'No';
+ document.getElementById('networkStatus').value=d.risk===3?'Out of Network':'In Cairo Network';
+ let lib=getLibraryForService();
+ let first=lib.find(x=>x.name===d.item)||lib[0];
+ let selected=[];
+ function pushUnique(obj){ if(obj && !selected.some(x=>x.name===obj.name)) selected.push(obj); }
+ pushUnique(first);
+ if(['Medication dispensing','Lab request','Scan request'].includes(d.service)){
+   for(const candidate of lib){ pushUnique(candidate); if(selected.length>=3) break; }
+ }
+ selected.forEach((f,i)=>addItem({itemNo:i+1,name:f.name,qty:d.service==='Physiotherapy'&&d.risk>=2?15:1,unitCost:f.price||f[1]||0,form:f.form||f.cat||''}));
+ renderItems();
+}
+function resetAll(){
+ ['claimNo','authNo','patientName','memberId','accountName','diagnosis','icd10','indication','specialComment','reviewCause','reviewComments'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
+ generateClaimIdentifiers(); window.currentClaimStartedAt=Date.now();
+ document.getElementById('dob').value=''; document.getElementById('age').value='';
+ document.getElementById('usedAmount').value=0; setCeiling(); setCardPeriod(Math.floor(Math.random()*13)-6);
+ ['docs','prevSimilar','prevRejected','abuseHistory'].forEach(id=>{const el=document.getElementById(id); if(el) el.value=(id==='docs'?'Yes':'No');});
+ document.getElementById('prevClaims').value=0; document.getElementById('networkStatus').value='In Cairo Network';
+ document.getElementById('providerType').value='Pharmacy'; onProviderTypeChange();
+ document.getElementById('serviceType').value='Medication dispensing'; items=[]; addItem({itemNo:1,name:'',qty:1,unitCost:0,form:'',comment:''});
+ lastEvaluation=null; document.getElementById('decisionOutput').className='risk-badge risk-low'; document.getElementById('decisionOutput').innerHTML='Empty form ready. Complete the claim and click Evaluate Authorization.';
+ document.getElementById('perItemOutput').innerHTML=''; document.getElementById('scoreOutput').innerHTML=''; document.getElementById('reviewSaved').innerHTML=''; const p=document.getElementById('partialItemReviewPanel'); if(p) p.innerHTML='';
+}
+
+function calculateAIConfidence(score,factors){
+  let base=92;
+  if(score>=25) base=88; else if(score>=15) base=82; else if(score>=8) base=76;
+  if(!val('indication') || val('docs')==='No') base-=10;
+  if(factors.length>=5) base-=5;
+  return Math.max(45, Math.min(98, base));
+}
+function calculateUrgencyQueue(){
+  const c=val('caseType');
+  if(c==='Critical') return 'Immediate senior review';
+  if(c==='Emergency') return 'Urgent queue';
+  if(c==='Acute') return 'Same-day review';
+  if(c==='Chronic') return 'Routine clinical review';
+  return 'Routine queue';
+}
+function guidelineReferenceForClaim(){
+  const s=val('serviceType'), d=(val('diagnosis')||'').toLowerCase(), code=(val('icd10')||'').toUpperCase();
+  if(s==='Medication dispensing') return 'Medication request checked against diagnosis, refill interval, quantity, policy coverage, and evidence-based indication.';
+  if(s==='Lab request'){
+    if(d.includes('diabetes')||code.startsWith('E11')) return 'Diabetes monitoring: HbA1c, renal profile, urine microalbumin, and lipid profile may be clinically relevant.';
+    if(d.includes('thyroid')||code.startsWith('E03')) return 'Thyroid assessment: TSH with Free T3/Free T4 if clinically indicated.';
+    if(d.includes('rheumatoid')||code.startsWith('M06')) return 'Inflammatory arthritis assessment: ESR, CRP, RF, and Anti-CCP may support medical necessity.';
+    return 'Laboratory request assessed for duplicate testing, recurrence interval, diagnosis relevance, and supporting documents.';
+  }
+  if(s==='Scan request') return 'Radiology request checked for body-part relevance, recurrence interval, high-cost imaging justification, and document support.';
+  if(s==='Surgery'||s==='ICU admission'||s==='Ward admission') return 'Hospital-based request requires documented indication, admission/procedure justification, and senior review for high-cost/critical cases.';
+  if(s==='Dental') return 'Dental request checked against annual dental limit, procedure indication, and policy exclusions.';
+  if(s==='Optical') return 'Optical request checked against annual eyeglasses limit and optical benefit rules.';
+  return 'Request assessed against policy coverage, provider category, medical necessity, and utilization history.';
+}
+function detectDuplicateMedication(){
+  if(val('serviceType')!=='Medication dispensing') return 'Not applicable for this service category.';
+  const names=items.map(i=>(i.name||'').trim().toLowerCase()).filter(Boolean);
+  const dup=names.filter((n,i)=>names.indexOf(n)!==i);
+  return dup.length ? 'Duplicate medication detected: '+[...new Set(dup)].join(', ') : 'No duplicate medication detected within this claim.';
+}
+function renderAdvancedAnalytics(){
+  const total=logs.all.length||0;
+  const approved=logs.approval.length, partial=logs.partial.length, rejected=logs.reject.length, escalated=logs.escalation.length;
+  const override=logs.all.filter(x=>x.ai && x.finalDecision && !x.finalDecision.toLowerCase().includes((x.ai.split('/')[0]||'').trim().toLowerCase())).length;
+  const high=logs.all.filter(x=>Number(x.score)>=15).length;
+  const avgTat= total ? Math.round(logs.all.reduce((a,b)=>a+(Number(b.turnaroundMinutes)||1),0)/total) : 0;
+  const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+  set('advApprovalRate', total?Math.round((approved/total)*100)+'%':'0%');
+  set('advOverrideRate', total?Math.round((override/total)*100)+'%':'0%');
+  set('advTAT', avgTat+'m');
+  set('advFraudRate', total?Math.round((high/total)*100)+'%':'0%');
+  renderReviewerPerformance(); renderProviderHeatmap(); renderFeedbackLoop(); renderRoleAccess(); filterAdvancedLogs(); renderTimeline();
+}
+function renderReviewerPerformance(){
+  const el=document.getElementById('reviewerPerformance'); if(!el)return;
+  const groups={}; logs.all.forEach(x=>{const k=x.reviewer||'Unassigned'; if(!groups[k])groups[k]={total:0,approved:0,reject:0,partial:0,override:0,tat:0}; groups[k].total++; groups[k].approved+=x.finalDecision?.includes('Approval')&&!x.finalDecision?.includes('Partial')?1:0; groups[k].partial+=x.finalDecision?.includes('Partial')?1:0; groups[k].reject+=x.finalDecision?.includes('Rejection')?1:0; groups[k].tat+=Number(x.turnaroundMinutes)||1; if(x.ai && x.finalDecision && !x.finalDecision.toLowerCase().includes((x.ai.split('/')[0]||'').trim().toLowerCase()))groups[k].override++;});
+  const rows=Object.entries(groups).map(([k,g])=>`<tr><td>${k}</td><td>${g.total}</td><td>${g.approved}</td><td>${g.partial}</td><td>${g.reject}</td><td>${Math.round(g.override/g.total*100)}%</td><td>${Math.round(g.tat/g.total)}m</td></tr>`).join('') || '<tr><td colspan="7" class="text-center muted">No reviewer activity yet.</td></tr>';
+  el.innerHTML=`<div class="table-responsive"><table class="table table-sm table-bordered"><thead><tr><th>Reviewer</th><th>Total</th><th>Approved</th><th>Partial</th><th>Rejected</th><th>Override</th><th>Avg TAT</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function renderProviderHeatmap(){
+  const el=document.getElementById('providerHeatmap'); if(!el)return;
+  const groups={}; logs.all.forEach(x=>{const k=x.providerName||'Unknown Provider'; if(!groups[k])groups[k]={total:0,high:0,requested:0,approved:0}; groups[k].total++; if(Number(x.score)>=15)groups[k].high++; groups[k].requested+=Number(x.requested)||0; groups[k].approved+=Number(x.approved)||0;});
+  const rows=Object.entries(groups).sort((a,b)=>b[1].high-a[1].high).slice(0,10).map(([k,g])=>{let rate=g.total?g.high/g.total:0;let cls=rate>.5?'heat-critical':rate>.25?'heat-high':rate>.1?'heat-med':'heat-low';return `<tr class="${cls}"><td>${k}</td><td>${g.total}</td><td>${g.high}</td><td>${Math.round(rate*100)}%</td><td>${fmt(g.requested)}</td><td>${fmt(g.approved)}</td></tr>`}).join('') || '<tr><td colspan="6" class="text-center muted">No provider data yet.</td></tr>';
+  el.innerHTML=`<div class="table-responsive"><table class="table table-sm table-bordered"><thead><tr><th>Provider</th><th>Claims</th><th>High Risk</th><th>Risk Rate</th><th>Requested</th><th>Approved</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function renderFeedbackLoop(){
+  const el=document.getElementById('feedbackLoopPanel'); if(!el)return;
+  const overrides=logs.all.filter(x=>x.ai && x.finalDecision && !x.finalDecision.toLowerCase().includes((x.ai.split('/')[0]||'').trim().toLowerCase())).length;
+  el.innerHTML=`<strong>Continuous learning simulation:</strong><br>Reviewer overrides are captured as feedback signals. Current saved overrides: <strong>${overrides}</strong>. These cases would be reviewed monthly to recalibrate weights, improve policy rules, and reduce false approvals/rejections.`;
+}
+function renderRoleAccess(){
+  const el=document.getElementById('roleAccessPanel'); if(!el)return; const role=val('roleSimulation')||'Medical Approval Officer';
+  const map={
+    'Medical Approval Officer':'Can evaluate routine claims, approve low-risk requests, add comments, and escalate moderate/high-risk claims.',
+    'Senior Medical Reviewer':'Can validate high-risk claims, override AI recommendations, approve exceptions, and finalize partial approvals.',
+    'Claims Supervisor':'Can monitor dashboards, reviewer productivity, service utilization, and operational KPIs.',
+    'Medical Director':'Can approve critical exceptions, review governance reports, and authorize policy-level decisions.',
+    'Compliance Auditor':'Read-only access to audit logs, PDF evidence, override history, and governance monitoring reports.'
+  };
+  el.innerHTML=`<strong>${role}</strong><br>${map[role]}`;
+}
+function filterAdvancedLogs(){
+  const el=document.getElementById('advancedLogSearch'); if(!el)return; const q=(document.getElementById('auditSearch')?.value||'').toLowerCase();
+  const data=logs.all.filter(x=>!q || Object.values(x).join(' ').toLowerCase().includes(q)).slice(0,25);
+  el.innerHTML=`<div class="table-responsive"><table class="table table-sm table-bordered"><thead><tr><th>Time</th><th>Patient</th><th>Provider</th><th>Risk</th><th>AI</th><th>Final</th><th>Approved</th></tr></thead><tbody>${data.map(x=>`<tr><td>${x.time}</td><td>${x.patientName}</td><td>${x.providerName}</td><td>${x.risk}</td><td>${x.ai}</td><td>${x.finalDecision}</td><td>${fmt(x.approved)}</td></tr>`).join('')||'<tr><td colspan="7" class="text-center muted">No matching records.</td></tr>'}</tbody></table></div>`;
+}
+function renderTimeline(){
+  const el=document.getElementById('claimTimeline'); if(!el)return; const q=(document.getElementById('timelineSearch')?.value||val('memberId')||'').toLowerCase();
+  const data=logs.all.filter(x=>(x.memberId||'').toLowerCase().includes(q)||(x.patientName||'').toLowerCase().includes(q)).slice(0,10);
+  el.innerHTML=data.map(x=>`<div class="border-start border-3 ps-2 mb-2"><strong>${x.time}</strong><br>${x.serviceType||''} · ${x.finalDecision} · ${fmt(x.approved)} EGP<br><span class="muted">${x.claimNo} | Score ${x.score} | ${x.risk}</span></div>`).join('') || '<div class="muted">No timeline yet. Save final decisions, then search by member ID or patient name.</div>';
+}
+function exportAdvancedAnalyticsCSV(){
+  const rows=[['Time','Claim','Authorization','Patient','Member','Provider','Service','AI','Final','Score','Risk','Requested','Approved','Copay','Net','Reviewer']].concat(logs.all.map(x=>[x.time,x.claimNo,x.authNo,x.patientName,x.memberId,x.providerName,x.serviceType,x.ai,x.finalDecision,x.score,x.risk,x.requested,x.approved,x.copay,x.net,x.reviewer]));
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='authorization_audit_analytics.csv'; a.click(); URL.revokeObjectURL(a.href);
+}
+function exportAdvancedAnalyticsPDF(){
+  const {jsPDF}=window.jspdf; const doc=new jsPDF('p','mm','a4');
+  doc.setFillColor(0,97,169); doc.rect(0,0,210,24,'F'); doc.setTextColor(255,255,255); doc.setFontSize(13); doc.setFont('helvetica','bold'); doc.text('Advanced Analytics & Governance Report',14,14);
+  doc.setTextColor(20,20,20); doc.setFontSize(10); let y=34; const total=logs.all.length||0;
+  const lines=[`Total claims: ${total}`,`Approvals: ${logs.approval.length}`,`Partial approvals: ${logs.partial.length}`,`Rejections: ${logs.reject.length}`,`Escalations: ${logs.escalation.length}`,`High/Critical risk: ${logs.all.filter(x=>Number(x.score)>=15).length}`,`Average turnaround: ${total?Math.round(logs.all.reduce((a,b)=>a+(Number(b.turnaroundMinutes)||1),0)/total):0} minutes`];
+  lines.forEach(t=>{doc.text(t,14,y);y+=7;});
+  y+=5; doc.setFont('helvetica','bold'); doc.text('Top recent audit records',14,y); y+=7; doc.setFont('helvetica','normal');
+  logs.all.slice(0,12).forEach(x=>{doc.text(`${x.claimNo} | ${x.patientName} | ${x.finalDecision} | Score ${x.score} | Approved ${fmt(x.approved)} EGP`,14,y,{maxWidth:180}); y+=8; if(y>275){doc.addPage(); y=18;}});
+  doc.save('advanced_analytics_governance_report.pdf');
+}
+
+init();
+</script>
+</body>
+</html>
